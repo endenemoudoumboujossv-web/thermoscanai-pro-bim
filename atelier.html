@@ -66,6 +66,7 @@ th{color:var(--muted);font-weight:600}
   <button class="tab active" data-tab="plans" role="tab">Plans 2D</button>
   <button class="tab" data-tab="carte" role="tab">Cartes</button>
   <button class="tab" data-tab="scanner" role="tab">Scanner camera</button>
+  <button class="tab" data-tab="bim" role="tab">Maquette 3D / IFC</button>
   <button class="tab" data-tab="topo" role="tab">Topographie</button>
   <button class="tab" data-tab="chat" role="tab">Chatbot Twin</button>
 </div>
@@ -118,6 +119,16 @@ th{color:var(--muted);font-weight:600}
       </div>
       <img id="capturePreview" alt="Capture camera" hidden>
       <div class="note">Scanner photo et prise de vue cadree : cette fonction n'est pas un diagnostic thermique ni une mesure de temperature. La camera necessite HTTPS et l'autorisation du navigateur.</div>
+    </div>
+  </section>
+
+  <section id="tab-bim" class="panel">
+    <div class="plan-shell">
+      <div class="plan-bar">
+        <div><strong>MAQUETTE 3D / IFC</strong> <span class="hint">Three.js + web-ifc, volumes 3D reels, maison exemple et import IFC</span></div>
+        <a class="btn" href="bim3d.html" target="_blank" rel="noopener">Ouvrir en plein ecran</a>
+      </div>
+      <iframe src="bim3d.html" loading="lazy" title="Maquette 3D et IFC" style="flex:1;width:100%;border:0;background:#07111f;min-height:72vh"></iframe>
     </div>
   </section>
 
@@ -451,12 +462,12 @@ th{color:var(--muted);font-weight:600}
   function localAnswer(q){
     var t=(q||'').toLowerCase();
     if(/^(bonjour|salut|hello|bonsoir)/.test(t)) return 'Bonjour. Je suis Twin pour ThermoScanAI PRO. Posez-moi une question sur les plans, cartes, scanner, topographie ou le BIM.';
-    if(/que puis-je|aide|capacit|fonction/.test(t)) return 'Dans cet atelier : Plans 2D avec PLAN STUDIO, Cartes OpenStreetMap avec recherche et surface, Scanner camera avec capture, Topographie avec GPS, rayonnement et GeoJSON, Chatbot Twin. Le Cockpit et les Appareils restent accessibles via Retour PRO BIM.';
+    if(/que puis-je|aide|capacit|fonction/.test(t)) return 'Dans cet atelier : Plans 2D avec PLAN STUDIO, Cartes OpenStreetMap avec recherche et surface, Scanner camera avec capture, Maquette 3D/IFC avec Three.js et web-ifc, Topographie avec GPS, rayonnement et GeoJSON, Chatbot Twin. Le Cockpit et les Appareils restent accessibles via Retour PRO BIM.';
     if(/plan|dessin|studio|mur|pi[eè]ce|piece/.test(t)) return 'Ouvrez l onglet Plans 2D. PLAN STUDIO permet de creer un plan, charger des exemples, dessiner des murs et pi[eè]ces, placer portes et fenetres, voir les cotes et exporter PNG, SVG, PDF ou JSON.';
     if(/carte|adresse|gps|surface|contour/.test(t)) return 'Onglet Cartes : cherchez une adresse, utilisez Ma position, tracez un contour en posant au moins 3 points puis Calculer surface. Le contour peut etre telecharge en GeoJSON.';
     if(/scanner|cam[eé]ra|camera|photo|torche/.test(t)) return 'Onglet Scanner camera : Ouvrir la camera, Changer camera, Torche si l appareil le permet, puis Capturer. C est une capture photo cadree, pas une mesure thermique.';
     if(/topo|relev|station|azimut|point/.test(t)) return 'Onglet Topographie : prenez une position GPS ou saisissez latitude et longitude, ajoutez des points, calculez par rayonnement (azimut + distance) et exportez en GeoJSON.';
-    if(/ifc|bim|revit|archicad|autocad/.test(t)) return 'ThermoScanAI PRO est un atelier web leger, pas un clone complet de Revit ou ArchiCAD. La maquette IFC/3D n est pas encore branchee dans cet atelier ; les plans, cartes, scanner et topographie sont utilisables.';
+    if(/ifc|bim|revit|archicad|autocad/.test(t)) return 'Ouvrez l onglet Maquette 3D / IFC. Il utilise Three.js et web-ifc pour afficher une maison 3D volumes et importer des fichiers IFC. ThermoScanAI PRO reste un atelier web leger, pas un clone complet de Revit ou ArchiCAD.';
     if(/dpe|diagnostic|thermique/.test(t)) return 'Non. ThermoScanAI fournit un pre-audit indicatif, hors DPE. Le scanner de cet atelier est une simple camera photo et ne mesure pas la temperature.';
     if(/prix|tarif|co[uû]t|payer/.test(t)) return 'La grille affichee sur la vitrine ThermoScanAI est de 199, 349 et 599 euros selon l offre. Aucun paiement n est declenche depuis cet atelier.';
     if(/bonjour|merci/.test(t)) return 'Avec plaisir.';
