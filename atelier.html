@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ThermoScanAI PRO - Atelier Plans, Cartes, Scanner, Topographie et Twin</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+:root{--bg:#07111f;--panel:#0d1b2f;--card:#10233b;--line:#25415f;--text:#eaf2fb;--muted:#94a9c1;--accent:#39c6a3;--accent2:#7cc4ff;--warn:#ffcb66;--danger:#ff7b7b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:#081426;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1000}
+header strong{font-size:17px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--accent);color:#052018;font-weight:800;font-size:12px;margin-right:6px}
+a{color:var(--accent2)}
+.btn,button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10px;background:#18314f;color:var(--text);padding:8px 12px;text-decoration:none;display:inline-block}
+.btn:hover,button:hover{filter:brightness(1.12)}
+button.primary,.btn.primary{background:var(--accent);color:#052018;border-color:transparent;font-weight:700}
+button.danger{background:#3b1e27;border-color:#63313c}
+button:disabled{opacity:.5;cursor:not-allowed}
+.tabs{display:flex;gap:6px;padding:8px 12px;background:#09172a;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:53px;z-index:999}
+.tab{white-space:nowrap;background:transparent;border-color:transparent}
+.tab.active{background:var(--accent);color:#052018;font-weight:700}
+main{flex:1;min-height:0;position:relative}
+.panel{display:none;height:100%;overflow:auto;padding:12px}
+.panel.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.row:last-child{margin-bottom:0}
+input,select,textarea{font:inherit;color:var(--text);background:#0a192c;border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-width:0}
+input[type=number]{width:120px}
+.grow{flex:1;min-width:180px}
+.hint,.note,.status{color:var(--muted);font-size:13px}
+.note{padding:8px 10px;border-left:3px solid var(--warn);background:#17243a;border-radius:6px;margin-top:10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+#tab-plans{padding:0}
+.plan-shell{height:100%;display:flex;flex-direction:column}
+.plan-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;background:#0a192c;border-bottom:1px solid var(--line)}
+#planFrame{flex:1;width:100%;border:0;background:#fff;min-height:70vh}
+#map{height:62vh;min-height:380px;border:1px solid var(--line);border-radius:12px;background:#12243b}
+.leaflet-container{font-family:inherit}
+.scan-wrap{position:relative;background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-height:240px;display:flex;align-items:center;justify-content:center}
+#camVideo{width:100%;max-height:68vh;object-fit:contain;display:block;background:#000}
+.scan-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,rgba(255,255,255,.28) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.28) 1px,transparent 1px);background-size:33.333% 33.333%;border:2px solid rgba(57,198,163,.6);display:none}
+.scan-wrap.live .scan-grid{display:block}
+#capturePreview{max-width:100%;max-height:55vh;border-radius:12px;border:1px solid var(--line);margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.chat-box{height:52vh;min-height:280px;overflow:auto;background:#081426;border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:88%;padding:9px 12px;border-radius:12px;white-space:pre-wrap}
+.msg.bot{background:#17304c;align-self:flex-start;border-bottom-left-radius:4px}
+.msg.user{background:#145c4d;align-self:flex-end;border-bottom-right-radius:4px}
+.chip{font-size:13px;padding:6px 9px}
+.small{font-size:12px}
+@media(max-width:700px){header strong{font-size:15px}.panel{padding:8px}.row{gap:6px}.btn,button{padding:7px 10px}}
+</style>
+</head>
+<body>
+<header>
+  <div><span class="badge">PRO</span><strong>Atelier ThermoScanAI</strong></div>
+  <div><a class="btn" href="./">Retour PRO BIM</a></div>
+</header>
+<div class="tabs" role="tablist" aria-label="Outils PRO">
+  <button class="tab active" data-tab="plans" role="tab">Plans 2D</button>
+  <button class="tab" data-tab="carte" role="tab">Cartes</button>
+  <button class="tab" data-tab="scanner" role="tab">Scanner camera</button>
+  <button class="tab" data-tab="topo" role="tab">Topographie</button>
+  <button class="tab" data-tab="chat" role="tab">Chatbot Twin</button>
+</div>
+<main>
+  <section id="tab-plans" class="panel active">
+    <div class="plan-shell">
+      <div class="plan-bar">
+        <div><strong>PLAN STUDIO</strong> <span class="hint">grille, murs, pieces, portes, fenetres, cotes, exemples et exports</span></div>
+        <a class="btn" href="plan-studio.html" target="_blank" rel="noopener">Ouvrir en plein ecran</a>
+      </div>
+      <iframe id="planFrame" src="plan-studio.html" title="Editeur de plans PLAN STUDIO"></iframe>
+    </div>
+  </section>
+
+  <section id="tab-carte" class="panel">
+    <div class="card">
+      <div class="row">
+        <input id="mapSearch" class="grow" type="search" placeholder="Adresse, ville ou code postal">
+        <button id="mapSearchBtn" class="primary">Chercher</button>
+        <button id="mapGeoBtn">Ma position</button>
+        <button id="mapDrawBtn">Tracer un contour</button>
+        <button id="mapCalcBtn">Calculer surface</button>
+        <button id="mapClearBtn" class="danger">Effacer</button>
+      </div>
+      <div id="map"></div>
+      <div id="mapInfo" class="hint">Recherchez une adresse ou utilisez votre position. Pour un contour : cliquez sur Tracer, posez au moins 3 points sur la carte, puis Calculer surface.</div>
+      <div class="row" style="margin-top:10px">
+        <a id="mapExternal" class="btn" href="https://www.google.com/maps" target="_blank" rel="noopener">Ouvrir dans Google Maps</a>
+        <button id="mapGeoJson">Telecharger le contour GeoJSON</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-scanner" class="panel">
+    <div class="card">
+      <div class="row">
+        <button id="camStart" class="primary">Ouvrir la camera</button>
+        <button id="camSwitch">Changer camera</button>
+        <button id="camTorch" disabled>Torche</button>
+        <button id="camCapture" disabled>Capturer</button>
+        <button id="camStop" class="danger" disabled>Arreter</button>
+      </div>
+      <div id="camStatus" class="status">Camera fermee.</div>
+      <div class="scan-wrap" id="scanWrap" style="margin-top:10px">
+        <video id="camVideo" autoplay playsinline muted></video>
+        <div class="scan-grid"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <a id="captureDownload" class="btn" hidden download="thermoscan-capture.png">Telecharger l'image</a>
+      </div>
+      <img id="capturePreview" alt="Capture camera" hidden>
+      <div class="note">Scanner photo et prise de vue cadree : cette fonction n'est pas un diagnostic thermique ni une mesure de temperature. La camera necessite HTTPS et l'autorisation du navigateur.</div>
+    </div>
+  </section>
+
+  <section id="tab-topo" class="panel">
+    <div class="grid2">
+      <div class="card">
+        <h3 style="margin-top:0">Releve de points</h3>
+        <div class="row">
+          <input id="topoName" class="grow" placeholder="Nom du point (ex. P1)">
+          <input id="topoLat" type="number" step="0.0000001" placeholder="Latitude">
+          <input id="topoLon" type="number" step="0.0000001" placeholder="Longitude">
+          <input id="topoAlt" type="number" step="0.01" placeholder="Altitude (m)">
+        </div>
+        <div class="row">
+          <button id="topoGeo">Prendre ma position GPS</button>
+          <button id="topoAdd" class="primary">Ajouter le point</button>
+          <button id="topoExport">Exporter GeoJSON</button>
+          <button id="topoMapBtn">Voir sur la carte</button>
+          <button id="topoClear" class="danger">Vider</button>
+        </div>
+        <div id="topoInfo" class="hint"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Rayonnement geometrique</h3>
+        <div class="row">
+          <input id="rayLat" type="number" step="0.0000001" placeholder="Latitude station">
+          <input id="rayLon" type="number" step="0.0000001" placeholder="Longitude station">
+        </div>
+        <div class="row">
+          <label class="small">Azimut (deg)</label><input id="rayAz" type="number" step="0.01" value="0">
+          <label class="small">Distance (m)</label><input id="rayDist" type="number" step="0.01" placeholder="ex. 25.00">
+          <button id="rayCalc" class="primary">Calculer le point</button>
+        </div>
+        <div id="rayInfo" class="hint">Le calcul utilise un azimut depuis le Nord, dans le sens horaire, et une distance horizontale en metres.</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Points enregistres</h3>
+      <div style="overflow:auto"><table><thead><tr><th>#</th><th>Nom</th><th>Latitude</th><th>Longitude</th><th>Altitude</th><th>Action</th></tr></thead><tbody id="topoBody"></tbody></table></div>
+      <div class="note">Les points sont conserves uniquement dans ce navigateur. Le calcul est une aide au releve, sans compensation ni controle de precision topographique.</div>
+    </div>
+  </section>
+
+  <section id="tab-chat" class="panel">
+    <div class="card">
+      <h3 style="margin-top:0">Twin - assistant ThermoScanAI PRO</h3>
+      <div id="chatMessages" class="chat-box" aria-live="polite">
+        <div class="msg bot">Bonjour, je suis Twin. Je reponds ici en mode local, sans cle API, sur les plans, cartes, scanner, topographie et les limites de ThermoScanAI.</div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="chip" data-q="Que puis-je faire ?">Que puis-je faire ?</button>
+        <button class="chip" data-q="Comment tracer un plan ?">Tracer un plan</button>
+        <button class="chip" data-q="Comment importer un IFC ?">IFC / BIM</button>
+        <button class="chip" data-q="Est-ce un DPE ?">DPE ?</button>
+      </div>
+      <form id="chatForm" class="row" style="margin-top:8px">
+        <input id="chatInput" class="grow" placeholder="Ecrivez votre question..." autocomplete="off">
+        <button class="primary" type="submit">Envoyer</button>
+      </form>
+      <div class="note">Le chatbot fonctionne hors ligne par regles locales. Pour repondre avec une IA generative, il faut brancher un endpoint serveur securise ; aucune cle API n'est placee dans la page.</div>
+    </div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+(function(){
+  'use strict';
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+  function showTab(name){
+    tabs.forEach(function(t){ t.classList.toggle('active', t.getAttribute('data-tab') === name); });
+    panels.forEach(function(p){ p.classList.toggle('active', p.id === 'tab-' + name); });
+    if(name === 'carte' && window._tsMap){ setTimeout(function(){ window._tsMap.invalidateSize(); }, 150); }
+    if(name !== 'scanner' && typeof window._stopCamera === 'function'){ window._stopCamera(); }
+  }
+  tabs.forEach(function(t){ t.addEventListener('click', function(){ showTab(t.getAttribute('data-tab')); }); });
+
+  // ---------- CARTES ----------
+  var mapEl = document.getElementById('map');
+  var mapInfo = document.getElementById('mapInfo');
+  var mapExternal = document.getElementById('mapExternal');
+  var drawMode = false;
+  var vertices = [];
+  var map = null, traceLayer = null, topoMapLayer = null, userMarker = null;
+  function initMap(){
+    if(!window.L){ mapInfo.textContent = 'Leaflet n a pas pu etre charge. Verifiez la connexion reseau.'; return; }
+    map = L.map('map', {zoomControl:true}).setView([48.8566,2.3522], 12);
+    window._tsMap = map;
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom:19, attribution:'&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    traceLayer = L.layerGroup().addTo(map);
+    topoMapLayer = L.layerGroup().addTo(map);
+    map.on('click', function(e){
+      if(!drawMode){ return; }
+      vertices.push(e.latlng);
+      renderTrace();
+      mapInfo.textContent = 'Contour en cours : ' + vertices.length + ' point(s). Posez au moins 3 points puis cliquez sur Calculer surface.';
+    });
+    map.on('locationfound', function(e){
+      if(userMarker){ map.removeLayer(userMarker); }
+      userMarker = L.circleMarker(e.latlng,{radius:8,color:'#39c6a3',fillColor:'#39c6a3',fillOpacity:.85}).addTo(map).bindPopup('Position approximative');
+      map.setView(e.latlng, 17);
+      mapInfo.textContent = 'Position : ' + e.latlng.lat.toFixed(5) + ', ' + e.latlng.lng.toFixed(5) + ' (precision ' + Math.round(e.accuracy || 0) + ' m).';
+      mapExternal.href = 'https://www.google.com/maps?q=' + e.latlng.lat + ',' + e.latlng.lng;
+    });
+    map.on('locationerror', function(e){
+      mapInfo.textContent = 'Position impossible : ' + (e.message || 'autorisation refusee') + '.';
+    });
+  }
+  function haversine(a,b){
+    var R = 6378137, toRad = Math.PI/180;
+    var dLat = (b.lat-a.lat)*toRad, dLon = (b.lng-a.lng)*toRad;
+    var s = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(a.lat*toRad)*Math.cos(b.lat*toRad)*Math.sin(dLon/2)*Math.sin(dLon/2);
+    return 2*R*Math.atan2(Math.sqrt(s),Math.sqrt(1-s));
+  }
+  function ringArea(latlngs){
+    if(latlngs.length < 3) return 0;
+    var R = 6378137, area = 0;
+    for(var i=0;i<latlngs.length;i++){
+      var p1=latlngs[i], p2=latlngs[(i+1)%latlngs.length];
+      area += (p2.lng-p1.lng)*Math.PI/180*(2 + Math.sin(p1.lat*Math.PI/180) + Math.sin(p2.lat*Math.PI/180));
+    }
+    return Math.abs(area*R*R/2);
+  }
+  function perimeter(latlngs, closed){
+    var total=0; for(var i=1;i<latlngs.length;i++) total += haversine(latlngs[i-1],latlngs[i]);
+    if(closed && latlngs.length>2) total += haversine(latlngs[latlngs.length-1],latlngs[0]);
+    return total;
+  }
+  function renderTrace(){
+    if(!traceLayer) return;
+    traceLayer.clearLayers();
+    vertices.forEach(function(p,i){ L.circleMarker(p,{radius:5,color:'#7cc4ff',fillColor:'#7cc4ff',fillOpacity:.9}).addTo(traceLayer).bindTooltip(String(i+1)); });
+    if(vertices.length>=2){ L.polyline(vertices,{color:'#39c6a3',weight:3}).addTo(traceLayer); }
+    if(vertices.length>=3){ L.polygon(vertices,{color:'#39c6a3',weight:2,fillOpacity:.16}).addTo(traceLayer); }
+  }
+  document.getElementById('mapSearchBtn').addEventListener('click', function(){
+    var q = document.getElementById('mapSearch').value.trim();
+    if(!q){ mapInfo.textContent='Saisissez une adresse ou une ville.'; return; }
+    mapInfo.textContent='Recherche en cours...';
+    fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(q), {headers:{'Accept':'application/json'}})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(function(j){
+        if(!j.length){ mapInfo.textContent='Aucun resultat pour cette recherche.'; return; }
+        var lat=parseFloat(j[0].lat), lon=parseFloat(j[0].lon);
+        map.setView([lat,lon],16);
+        mapInfo.textContent = j[0].display_name + ' | ' + lat.toFixed(5) + ', ' + lon.toFixed(5);
+        mapExternal.href = 'https://www.google.com/maps?q=' + lat + ',' + lon;
+      })
+      .catch(function(err){ mapInfo.textContent='Recherche indisponible : ' + err.message; });
+  });
+  document.getElementById('mapSearch').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); document.getElementById('mapSearchBtn').click(); } });
+  document.getElementById('mapGeoBtn').addEventListener('click', function(){
+    if(!map) return;
+    mapInfo.textContent='Recherche de votre position...';
+    map.locate({setView:true,maxZoom:17,enableHighAccuracy:true,timeout:12000});
+  });
+  document.getElementById('mapDrawBtn').addEventListener('click', function(){
+    drawMode = !drawMode;
+    this.textContent = drawMode ? 'Terminer le trace' : 'Tracer un contour';
+    this.classList.toggle('primary', drawMode);
+    if(drawMode){ mapInfo.textContent='Mode trace actif : cliquez sur la carte pour poser des points.'; }
+    else { mapInfo.textContent = vertices.length>=3 ? 'Trace termine. Cliquez sur Calculer surface.' : 'Mode trace desactive.'; }
+  });
+  document.getElementById('mapCalcBtn').addEventListener('click', function(){
+    if(vertices.length<3){ mapInfo.textContent='Il faut au moins 3 points pour calculer une surface.'; return; }
+    var a=ringArea(vertices), p=perimeter(vertices,true);
+    mapInfo.textContent = 'Surface : ' + a.toFixed(1) + ' m2 (' + (a/10000).toFixed(3) + ' ha) | Perimetre : ' + p.toFixed(1) + ' m | ' + vertices.length + ' sommets.';
+    renderTrace();
+    var c = vertices.reduce(function(acc,p){ acc.lat+=p.lat; acc.lng+=p.lng; return acc; },{lat:0,lng:0});
+    c.lat/=vertices.length; c.lng/=vertices.length;
+    mapExternal.href = 'https://www.google.com/maps?q=' + c.lat + ',' + c.lng;
+  });
+  document.getElementById('mapClearBtn').addEventListener('click', function(){
+    vertices=[]; if(traceLayer) traceLayer.clearLayers(); mapInfo.textContent='Contour efface.';
+    document.getElementById('mapDrawBtn').textContent='Tracer un contour'; document.getElementById('mapDrawBtn').classList.remove('primary'); drawMode=false;
+  });
+  document.getElementById('mapGeoJson').addEventListener('click', function(){
+    if(vertices.length<2){ mapInfo.textContent='Pas assez de points pour exporter.'; return; }
+    var coords=vertices.map(function(p){ return [p.lng,p.lat]; });
+    var features=[{type:'Feature',properties:{name:'trace'},geometry:{type:'LineString',coordinates:coords}}];
+    if(vertices.length>=3){
+      var ring=coords.slice(); ring.push(coords[0]);
+      features.push({type:'Feature',properties:{name:'contour',surface_m2:Math.round(ringArea(vertices)*10)/10},geometry:{type:'Polygon',coordinates:[ring]}});
+    }
+    downloadJSON({type:'FeatureCollection',features:features}, 'thermoscan-contour.geojson');
+  });
+  function downloadJSON(obj, name){
+    var blob = new Blob([JSON.stringify(obj,null,2)], {type:'application/json'});
+    var a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  }
+  initMap();
+
+  // ---------- SCANNER ----------
+  var video=document.getElementById('camVideo'), scanWrap=document.getElementById('scanWrap');
+  var camStatus=document.getElementById('camStatus'), camStart=document.getElementById('camStart');
+  var camSwitch=document.getElementById('camSwitch'), camTorch=document.getElementById('camTorch');
+  var camCapture=document.getElementById('camCapture'), camStop=document.getElementById('camStop');
+  var capturePreview=document.getElementById('capturePreview'), captureDownload=document.getElementById('captureDownload');
+  var camCanvas=document.getElementById('camCanvas');
+  var stream=null, facing='environment', torchOn=false;
+  function setCameraUI(live){
+    camStart.disabled=live; camSwitch.disabled=!live; camCapture.disabled=!live; camStop.disabled=!live;
+    scanWrap.classList.toggle('live',live);
+  }
+  setCameraUI(false);
+  async function startCam(){
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      camStatus.textContent='getUserMedia indisponible dans ce navigateur.'; return;
+    }
+    stopCam();
+    camStatus.textContent='Autorisation camera en attente...';
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:facing}, width:{ideal:1920}, height:{ideal:1080}}});
+      video.srcObject=stream; await video.play();
+      setCameraUI(true);
+      camStatus.textContent='Camera active (' + facing + ').';
+      var track=stream.getVideoTracks()[0];
+      var caps=track.getCapabilities ? track.getCapabilities() : {};
+      camTorch.disabled = !caps.torch;
+      if(caps.torch){ camTorch.textContent='Torche'; } else { camTorch.textContent='Torche non disponible'; }
+    }catch(err){
+      setCameraUI(false);
+      if(err && err.name==='NotAllowedError') camStatus.textContent='Acces camera refuse. Autorisez la camera dans le navigateur puis reessayez.';
+      else if(err && err.name==='NotFoundError') camStatus.textContent='Aucune camera detectee.';
+      else camStatus.textContent='Camera impossible : ' + (err && err.message ? err.message : String(err));
+    }
+  }
+  function stopCam(){
+    if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream=null; }
+    video.srcObject=null; setCameraUI(false); camTorch.disabled=true; torchOn=false; camStatus.textContent='Camera fermee.';
+  }
+  window._stopCamera = function(){ if(stream) stopCam(); };
+  camStart.addEventListener('click', startCam);
+  camStop.addEventListener('click', stopCam);
+  camSwitch.addEventListener('click', function(){ facing = facing==='environment' ? 'user' : 'environment'; startCam(); });
+  camTorch.addEventListener('click', async function(){
+    if(!stream) return;
+    var track=stream.getVideoTracks()[0];
+    try{
+      torchOn=!torchOn;
+      await track.applyConstraints({advanced:[{torch:torchOn}]});
+      camTorch.textContent = torchOn ? 'Torche allumee' : 'Torche eteinte';
+    }catch(err){ camStatus.textContent='Torche non pilotable sur cet appareil.'; torchOn=false; }
+  });
+  camCapture.addEventListener('click', function(){
+    if(!video.videoWidth){ camStatus.textContent='Flux video non pret.'; return; }
+    var c=document.createElement('canvas'); c.width=video.videoWidth; c.height=video.videoHeight;
+    c.getContext('2d').drawImage(video,0,0,c.width,c.height);
+    var data=c.toDataURL('image/png');
+    capturePreview.src=data; capturePreview.hidden=false;
+    captureDownload.href=data; captureDownload.download='thermoscan-capture-' + Date.now() + '.png'; captureDownload.hidden=false;
+    camStatus.textContent='Capture enregistree : ' + c.width + ' x ' + c.height + ' px.';
+  });
+
+  // ---------- TOPOGRAPHIE ----------
+  var TOPO_KEY='thermo_pro_topo_v1';
+  var topoPts=[];
+  try{ topoPts=JSON.parse(localStorage.getItem(TOPO_KEY)||'[]'); if(!Array.isArray(topoPts)) topoPts=[]; }catch(e){ topoPts=[]; }
+  var topoBody=document.getElementById('topoBody'), topoInfo=document.getElementById('topoInfo');
+  function saveTopo(){ try{ localStorage.setItem(TOPO_KEY,JSON.stringify(topoPts)); }catch(e){} renderTopo(); }
+  function fmt(v,d){ return (v===null||v===undefined||isNaN(v)) ? '-' : Number(v).toFixed(d===undefined?5:d); }
+  function totalPerim(pts){ var t=0; for(var i=1;i<pts.length;i++) t += haversine({lat:pts[i-1].lat,lng:pts[i-1].lon},{lat:pts[i].lat,lng:pts[i].lon}); return t; }
+  function totalArea(pts){ return pts.length<3 ? 0 : ringArea(pts.map(function(p){return {lat:p.lat,lng:p.lon};})); }
+  function renderTopo(){
+    topoBody.innerHTML='';
+    topoPts.forEach(function(p,i){
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td>'+(i+1)+'</td><td></td><td>'+fmt(p.lat)+'</td><td>'+fmt(p.lon)+'</td><td>'+fmt(p.alt,2)+'</td><td><button data-del="'+i+'" class="small">Supprimer</button></td>';
+      tr.children[1].textContent=p.name || ('P'+(i+1));
+      tr.querySelector('button').addEventListener('click', function(){ topoPts.splice(i,1); saveTopo(); });
+      topoBody.appendChild(tr);
+    });
+    if(!topoPts.length){ topoInfo.textContent='Aucun point enregistre.'; return; }
+    topoInfo.textContent = topoPts.length + ' point(s) | Perimetre cumule : ' + totalPerim(topoPts).toFixed(2) + ' m | Surface polygonale : ' + totalArea(topoPts).toFixed(1) + ' m2.';
+  }
+  document.getElementById('topoAdd').addEventListener('click', function(){
+    var name=document.getElementById('topoName').value.trim() || ('P'+(topoPts.length+1));
+    var lat=parseFloat(document.getElementById('topoLat').value), lon=parseFloat(document.getElementById('topoLon').value), alt=parseFloat(document.getElementById('topoAlt').value);
+    if(isNaN(lat)||isNaN(lon)||Math.abs(lat)>90||Math.abs(lon)>180){ topoInfo.textContent='Coordonnees invalides.'; return; }
+    topoPts.push({name:name,lat:lat,lon:lon,alt:isNaN(alt)?null:alt}); saveTopo(); document.getElementById('topoName').value='';
+  });
+  document.getElementById('topoGeo').addEventListener('click', function(){
+    if(!navigator.geolocation){ topoInfo.textContent='Geolocalisation indisponible.'; return; }
+    topoInfo.textContent='Recherche GPS...';
+    navigator.geolocation.getCurrentPosition(function(pos){
+      document.getElementById('topoLat').value=pos.coords.latitude.toFixed(7);
+      document.getElementById('topoLon').value=pos.coords.longitude.toFixed(7);
+      if(pos.coords.altitude!==null) document.getElementById('topoAlt').value=pos.coords.altitude.toFixed(2);
+      topoInfo.textContent='Position remplie (precision ' + Math.round(pos.coords.accuracy||0) + ' m). Verifiez puis Ajouter le point.';
+    }, function(err){ topoInfo.textContent='GPS impossible : ' + (err.message||'refuse'); }, {enableHighAccuracy:true,timeout:12000});
+  });
+  document.getElementById('topoClear').addEventListener('click', function(){ if(confirm('Vider tous les points topographiques ?')){ topoPts=[]; saveTopo(); } });
+  document.getElementById('topoExport').addEventListener('click', function(){
+    if(!topoPts.length){ topoInfo.textContent='Aucun point a exporter.'; return; }
+    var features=topoPts.map(function(p,i){ return {type:'Feature',properties:{name:p.name,index:i+1,alt:p.alt},geometry:{type:'Point',coordinates:[p.lon,p.lat]}}; });
+    if(topoPts.length>=2){ features.push({type:'Feature',properties:{name:'polyligne'},geometry:{type:'LineString',coordinates:topoPts.map(function(p){return [p.lon,p.lat];})}}); }
+    if(topoPts.length>=3){ var ring=topoPts.map(function(p){return [p.lon,p.lat];}); ring.push(ring[0]); features.push({type:'Feature',properties:{name:'polygone',surface_m2:Math.round(totalArea(topoPts)*10)/10},geometry:{type:'Polygon',coordinates:[ring]}}); }
+    downloadJSON({type:'FeatureCollection',features:features},'thermoscan-topo.geojson');
+  });
+  document.getElementById('topoMapBtn').addEventListener('click', function(){
+    if(!topoPts.length){ topoInfo.textContent='Aucun point a afficher.'; return; }
+    showTab('carte');
+    if(!map || !topoMapLayer) return;
+    topoMapLayer.clearLayers();
+    var latlngs=topoPts.map(function(p){return [p.lat,p.lon];});
+    latlngs.forEach(function(ll,i){ L.marker(ll).addTo(topoMapLayer).bindPopup(topoPts[i].name + '<br>' + fmt(topoPts[i].lat) + ', ' + fmt(topoPts[i].lon)); });
+    if(latlngs.length>=2) L.polyline(latlngs,{color:'#ffcb66',weight:3}).addTo(topoMapLayer);
+    if(latlngs.length>=3) L.polygon(latlngs,{color:'#ffcb66',weight:2,fillOpacity:.12}).addTo(topoMapLayer);
+    map.fitBounds(L.latLngBounds(latlngs),{padding:[30,30]});
+  });
+  document.getElementById('rayCalc').addEventListener('click', function(){
+    var lat=parseFloat(document.getElementById('rayLat').value), lon=parseFloat(document.getElementById('rayLon').value);
+    var az=parseFloat(document.getElementById('rayAz').value), dist=parseFloat(document.getElementById('rayDist').value);
+    if([lat,lon,az,dist].some(isNaN) || Math.abs(lat)>90 || Math.abs(lon)>180 || dist<=0){ document.getElementById('rayInfo').textContent='Renseignez latitude, longitude, azimut et distance positive.'; return; }
+    var R=6378137, brng=az*Math.PI/180, lat1=lat*Math.PI/180, lon1=lon*Math.PI/180, dr=dist/R;
+    var lat2=Math.asin(Math.sin(lat1)*Math.cos(dr)+Math.cos(lat1)*Math.sin(dr)*Math.cos(brng));
+    var lon2=lon1+Math.atan2(Math.sin(brng)*Math.sin(dr)*Math.cos(lat1),Math.cos(dr)-Math.sin(lat1)*Math.sin(lat2));
+    var outLat=lat2*180/Math.PI, outLon=lon2*180/Math.PI;
+    document.getElementById('topoLat').value=outLat.toFixed(7); document.getElementById('topoLon').value=outLon.toFixed(7);
+    document.getElementById('rayInfo').textContent='Point calcule : ' + outLat.toFixed(7) + ', ' + outLon.toFixed(7) + '. Reportez-le avec Ajouter le point.';
+  });
+  renderTopo();
+
+  // ---------- CHATBOT TWIN ----------
+  var chatMessages=document.getElementById('chatMessages'), chatForm=document.getElementById('chatForm'), chatInput=document.getElementById('chatInput');
+  function addMsg(text, who){ var d=document.createElement('div'); d.className='msg '+who; d.textContent=text; chatMessages.appendChild(d); chatMessages.scrollTop=chatMessages.scrollHeight; }
+  function localAnswer(q){
+    var t=(q||'').toLowerCase();
+    if(/^(bonjour|salut|hello|bonsoir)/.test(t)) return 'Bonjour. Je suis Twin pour ThermoScanAI PRO. Posez-moi une question sur les plans, cartes, scanner, topographie ou le BIM.';
+    if(/que puis-je|aide|capacit|fonction/.test(t)) return 'Dans cet atelier : Plans 2D avec PLAN STUDIO, Cartes OpenStreetMap avec recherche et surface, Scanner camera avec capture, Topographie avec GPS, rayonnement et GeoJSON, Chatbot Twin. Le Cockpit et les Appareils restent accessibles via Retour PRO BIM.';
+    if(/plan|dessin|studio|mur|pi[eè]ce|piece/.test(t)) return 'Ouvrez l onglet Plans 2D. PLAN STUDIO permet de creer un plan, charger des exemples, dessiner des murs et pi[eè]ces, placer portes et fenetres, voir les cotes et exporter PNG, SVG, PDF ou JSON.';
+    if(/carte|adresse|gps|surface|contour/.test(t)) return 'Onglet Cartes : cherchez une adresse, utilisez Ma position, tracez un contour en posant au moins 3 points puis Calculer surface. Le contour peut etre telecharge en GeoJSON.';
+    if(/scanner|cam[eé]ra|camera|photo|torche/.test(t)) return 'Onglet Scanner camera : Ouvrir la camera, Changer camera, Torche si l appareil le permet, puis Capturer. C est une capture photo cadree, pas une mesure thermique.';
+    if(/topo|relev|station|azimut|point/.test(t)) return 'Onglet Topographie : prenez une position GPS ou saisissez latitude et longitude, ajoutez des points, calculez par rayonnement (azimut + distance) et exportez en GeoJSON.';
+    if(/ifc|bim|revit|archicad|autocad/.test(t)) return 'ThermoScanAI PRO est un atelier web leger, pas un clone complet de Revit ou ArchiCAD. La maquette IFC/3D n est pas encore branchee dans cet atelier ; les plans, cartes, scanner et topographie sont utilisables.';
+    if(/dpe|diagnostic|thermique/.test(t)) return 'Non. ThermoScanAI fournit un pre-audit indicatif, hors DPE. Le scanner de cet atelier est une simple camera photo et ne mesure pas la temperature.';
+    if(/prix|tarif|co[uû]t|payer/.test(t)) return 'La grille affichee sur la vitrine ThermoScanAI est de 199, 349 et 599 euros selon l offre. Aucun paiement n est declenche depuis cet atelier.';
+    if(/bonjour|merci/.test(t)) return 'Avec plaisir.';
+    if(/surface totale|combien de points/.test(t)) return 'Points topographiques enregistres : ' + topoPts.length + '.';
+    return 'Je reponds en mode local. Essayez : plans, cartes, scanner, topographie, IFC/BIM, DPE ou prix. Pour une reponse generative, il faut brancher un endpoint serveur securise.';
+  }
+  async function answer(q){
+    var endpoint = window.AXON_CHAT_ENDPOINT || '';
+    if(endpoint){
+      try{
+        var res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q})});
+        if(res.ok){ var j=await res.json(); if(j && (j.reply || j.text)) return j.reply || j.text; }
+      }catch(e){}
+    }
+    return localAnswer(q);
+  }
+  chatForm.addEventListener('submit', async function(e){
+    e.preventDefault(); var q=chatInput.value.trim(); if(!q) return; chatInput.value=''; addMsg(q,'user'); var ans=await answer(q); addMsg(ans,'bot');
+  });
+  Array.prototype.slice.call(document.querySelectorAll('[data-q]')).forEach(function(b){ b.addEventListener('click', function(){ chatInput.value=b.getAttribute('data-q'); chatForm.requestSubmit(); }); });
+})();
+</script>
+</body>
+</html>
