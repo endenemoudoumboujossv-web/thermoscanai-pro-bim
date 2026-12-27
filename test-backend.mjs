@@ -1,9 +1,12 @@
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import fs from 'node:fs';
+import os from 'node:os';
 import { DEMO_INPUT } from './engine.js';
-const dir=path.dirname(fileURLToPath(import.meta.url)); const port=8791; let pass=0,fail=0;
-const child=spawn(process.execPath,[path.join(dir,'server.mjs')],{env:{...process.env,PORT:String(port)},stdio:['ignore','pipe','pipe']});
+import { createAdapter, parseAdapterContent, adapterCapabilities } from './adapters.js';
+const dir=path.dirname(fileURLToPath(import.meta.url)); const port=8791; let pass=0,fail=0; const tmpData=fs.mkdtempSync(path.join(os.tmpdir(),'thermoscanai-test-'));
+const child=spawn(process.execPath,[path.join(dir,'server.mjs')],{env:{...process.env,PORT:String(port),AXON_DATA_DIR:tmpData},stdio:['ignore','pipe','pipe']});
 let log=''; child.stdout.on('data',d=>log+=d); child.stderr.on('data',d=>process.stderr.write(d));
 const wait=async()=>{for(let i=0;i<50;i++){if(log.includes('READY'))return;await new Promise(r=>setTimeout(r,100));}throw new Error('serveur non démarré');};
 const check=(name,cond,info='')=>{if(cond){pass++;console.log('PASS',name,info);}else{fail++;console.log('FAIL',name,info);}};
@@ -25,5 +28,35 @@ try{
  r=await fetch(base+'/api/runs?limit=10'); j=await r.json(); check('historique persistant',r.status===200&&j.count>=2,j.count+' exécutions');
  r=await fetch(base+'/api/report?format=text',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})}); t=await r.text(); check('rapport texte',r.status===200&&t.includes('25 agents')&&t.includes('pas un DPE')&&t.includes('Outils prioritaires'),t.length+' caractères');
  r=await fetch(base+'/api/inconnue'); check('route inconnue 404',r.status===404);
+
+ let devId=''; let measId='';
+ r=await fetch(base+'/api/devices'); j=await r.json(); check('parc vide initial',r.status===200&&j.ok&&j.count===0); check('types appareils disponibles',Array.isArray(j.types)&&j.types.length>=20,j.types?.length||0);
+ r=await fetch(base+'/api/devices',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'thermometre-ir',brand:'',model:'Test'})}); j=await r.json(); check('appareil marque requise 400',r.status===400&&/marque/i.test(j.error),j.error||'');
+ r=await fetch(base+'/api/devices',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'inconnu',brand:'Test',model:'Test'})}); j=await r.json(); check('type appareil inconnu 400',r.status===400&&/type/i.test(j.error),j.error||'');
+ r=await fetch(base+'/api/devices',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'thermometre-ir',brand:'Test',model:'IR-1',serial:'S1',precision:0.1,calibrationDate:'2025-01-01',calibrationDue:'2025-12-31'})}); j=await r.json(); devId=j.device?.id||''; check('création appareil 201',r.status===201&&!!devId&&j.device.calibration.state==='expiree',j.device?.calibration?.label||'');
+ r=await fetch(base+'/api/health'); j=await r.json(); check('health compte appareil',j.devices===1&&j.measurements===0&&j.calibrations===0,JSON.stringify({devices:j.devices,measurements:j.measurements}));
+ r=await fetch(base+'/api/devices/'+devId); j=await r.json(); check('lecture appareil',r.status===200&&j.device.id===devId);
+ r=await fetch(base+'/api/devices/'+devId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({brand:'Marque modifiée'})}); j=await r.json(); check('modification appareil',r.status===200&&j.device.brand==='Marque modifiée');
+ r=await fetch(base+'/api/measurements',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({value:12.5,proof:'mesuré'})}); j=await r.json(); check('mesure sans appareil 400',r.status===400&&/appareil/i.test(j.error),j.error||'');
+ r=await fetch(base+'/api/measurements',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:devId,value:99999,proof:'mesuré'})}); j=await r.json(); check('mesure hors plage 400',r.status===400&&/plage/i.test(j.error),j.error||'');
+ r=await fetch(base+'/api/measurements',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:devId,value:12.5,proof:'mesuré',agentId:'murs',date:'2026-12-27'})}); j=await r.json(); measId=j.measurement?.id||''; check('création mesure 201',r.status===201&&!!measId&&j.measurement.proof==='mesuré');
+ r=await fetch(base+'/api/measurements'); j=await r.json(); check('lecture mesures',r.status===200&&j.count===1&&j.measurements[0].id===measId);
+ r=await fetch(base+'/api/calibrations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:devId,performedAt:'2026-12-01',dueAt:'2027-12-01',operator:'Test'})}); j=await r.json(); check('calibration 201 et appareil mis à jour',r.status===201&&j.device.calibration.state==='valide'&&j.calibration.operator==='Test',j.device?.calibration?.label||'');
+ r=await fetch(base+'/api/calibrations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:devId,performedAt:'2026-12-01',dueAt:'2026-01-01'})}); j=await r.json(); check('calibration incohérente 400',r.status===400&&/postérieure/i.test(j.error),j.error||'');
+ const csv='deviceId,value,proof,date,agentId,note\n'+devId+',14.2,mesuré,2026-12-27,murs,CSV test\n';
+ r=await fetch(base+'/api/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({entity:'measurements',format:'csv',content:csv})}); j=await r.json(); check('import CSV mesure',r.status===200&&j.accepted===1&&j.rejected===0,JSON.stringify({accepted:j.accepted,rejected:j.rejected}));
+ r=await fetch(base+'/api/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({entity:'devices',rows:[{type:'luxmetre',brand:'X',model:'Y'},{type:'inconnu',brand:'X',model:'Y'}]})}); j=await r.json(); check('import partiel rejette la ligne invalide',r.status===200&&j.accepted===1&&j.rejected===1,JSON.stringify({accepted:j.accepted,rejected:j.rejected}));
+ r=await fetch(base+'/api/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({entity:'inconnue',rows:[]})}); j=await r.json(); check('import entité invalide 400',r.status===400);
+ r=await fetch(base+'/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({demo:true})}); j=await r.json(); const murs=j.agents.find(a=>a.id==='murs'); check('agents alimentés par mesures',r.status===200&&j.measurementsUsed>=2&&murs.usedMeasurements.length>=2&&murs.evidence==='mesuré',JSON.stringify({used:j.measurementsUsed,evidence:murs.evidence}));
+ r=await fetch(base+'/api/report?format=text',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})}); t=await r.text(); check('rapport cite appareils et mesures',r.status===200&&t.includes('Appareils, mesures et calibrations')&&t.includes('mesure(s)'),t.length+' caractères');
+ r=await fetch(base+'/api/metre',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({points:[{name:'A',x:0,y:0,z:0},{name:'B',x:10,y:0,z:0},{name:'C',x:10,y:10,z:0},{name:'D',x:0,y:10,z:0}],height:2.5,uncertainty:0.01})}); j=await r.json(); check('métré surface et volume',r.status===200&&Math.abs(j.metrics.surface-100)<0.001&&Math.abs(j.metrics.volume-250)<0.001&&Math.abs(j.metrics.perimeter2D-40)<0.001,JSON.stringify(j.metrics));
+ r=await fetch(base+'/api/measurements/'+measId,{method:'DELETE'}); j=await r.json(); check('suppression mesure',r.status===200&&j.deleted===true);
+ r=await fetch(base+'/api/devices/'+devId,{method:'DELETE'}); j=await r.json(); check('suppression appareil',r.status===200&&j.deleted===true);
+ r=await fetch(base+'/devices.js'); t=await r.text(); check('devices.js public',r.status===200&&t.includes('DEVICE_TYPES')&&t.includes('computeMetrics'));
+
+ r=await fetch(base+'/api/adapters'); j=await r.json(); check('route adaptateurs sans matériel',r.status===200&&j.hardware===false&&j.modes.includes('simulation')&&j.modes.includes('file'),JSON.stringify(j.modes||[]));
+ const sim=createAdapter('simulation'); let a=await sim.probe(); check('sonde simulation',a.ok===true&&a.hardware===false); await sim.connect(); a=await sim.read({typeId:'thermometre-ir'}); check('lecture simulation non mesurée',a.ok&&a.rows.length===1&&a.rows[0].simulated===true&&a.rows[0].proof==='déclaré'&&typeof a.rows[0].value==='number'); a=await sim.read({typeId:'endoscope'}); check('simulation image sans valeur',a.rows[0].value===null&&a.rows[0].proof==='image'); a=await sim.calibrate({performedAt:'2026-12-27'}); check('calibration simulation',a.simulated===true&&a.dueAt==='2027-12-27',a.dueAt); await sim.disconnect(); try{await sim.read({typeId:'thermometre-ir'});check('lecture sans connexion refusée',false);}catch(e){check('lecture sans connexion refusée',e.code==='ADAPTER_NOT_CONNECTED');}
+ const fileAdapter=createAdapter('file',{content:'deviceId,value,proof,date,agentId\n'+devId+',15.1,mesuré,2026-12-27,murs\n'}); a=await fileAdapter.probe(); check('sonde fichier',a.ok===true&&a.rows===1&&a.hardware===false); await fileAdapter.connect(); a=await fileAdapter.read({limit:1}); check('lecture fichier',a.rows.length===1&&a.rows[0].deviceId===devId&&a.rows[0].source==='file'); await fileAdapter.disconnect();
+ let threw=false; try{parseAdapterContent('{bad json','json');}catch(e){threw=e.code==='INVALID_JSON';} check('JSON adaptateur invalide refusé',threw); check('aucun mode matériel inventé',adapterCapabilities().modes.every(m=>m==='simulation'||m==='file'));
  console.log('RÉSULTAT',pass+' réussis, '+fail+' échoués'); if(fail) process.exitCode=1;
-}catch(e){console.error(e);process.exitCode=2;}finally{child.kill('SIGTERM');}
+}catch(e){console.error(e);process.exitCode=2;}finally{child.kill('SIGTERM'); fs.rmSync(tmpData,{recursive:true,force:true});}
