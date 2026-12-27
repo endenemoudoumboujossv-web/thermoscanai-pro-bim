@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ThermoScanAI PRO BIM — Pré-audit thermique et 25 agents logiciels</title>
+<meta name="description" content="ThermoScanAI PRO BIM : pré-audit thermique assisté par 25 agents logiciels locaux. Estimations indicatives pour professionnels. Ce n'est pas un DPE.">
+<meta name="theme-color" content="#0f1a26">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#0f1a26;--bg2:#152334;--card:#18283a;--line:#2a3b4f;--text:#edf2f7;--muted:#a7b6c7;--accent:#f97316;--accent2:#fb923c;--ok:#34d399;--warn:#fbbf24;--info:#60a5fa;--radius:16px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(1200px 500px at 50% -100px,#1b3148 0,var(--bg) 60%);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:#7dd3fc}button,input,select{font:inherit}.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+header{position:sticky;top:0;z-index:20;background:rgba(15,26,38,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}.brand{display:flex;align-items:center;gap:10px;min-width:0}.brand img{width:40px;height:40px;border-radius:10px}.brand strong{display:block;font-size:16px;letter-spacing:-.2px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:-2px}.badge{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--accent2);border:1px solid rgba(249,115,22,.35);background:rgba(249,115,22,.10);padding:4px 9px;border-radius:99px;white-space:nowrap}
+.hero{padding:46px 0 26px;text-align:center}.kicker{display:inline-block;color:var(--accent2);font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:10px}.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.08;letter-spacing:-1.4px;margin:0 0 12px}.hero p{max-width:760px;margin:0 auto;color:var(--muted);font-size:16px}.pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0}.pill{font-size:12px;padding:5px 11px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.03);color:var(--muted)}.pill.good{color:var(--ok);border-color:rgba(52,211,153,.35)}.pill.warn{color:var(--warn);border-color:rgba(251,191,36,.4)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px}.btn{border:1px solid var(--line);border-radius:10px;padding:11px 17px;font-weight:700;cursor:pointer;background:var(--bg2);color:var(--text);transition:.15s}.btn:hover{border-color:#587086;transform:translateY(-1px)}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.primary:hover{background:var(--accent2)}.btn.small{padding:8px 12px;font-size:13px}
+.note{color:var(--muted);font-size:12px;margin:12px auto 0;max-width:840px}.dashboard{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 26px}.metric{background:linear-gradient(180deg,var(--card),rgba(24,40,58,.82));border:1px solid var(--line);border-radius:14px;padding:16px}.metric .val{font-size:24px;font-weight:800;letter-spacing:-.6px}.metric .lab{font-size:12px;color:var(--muted);margin-top:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:16px 0}.card h2{font-size:19px;margin:0 0 4px}.card .sub{font-size:13px;color:var(--muted);margin:0 0 16px}.form{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.field label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:700;margin-bottom:5px}.field input,.field select{width:100%;background:#0f1c2b;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:9px 10px;outline:none}.field input:focus,.field select:focus{border-color:var(--accent)}.field .unit{color:var(--muted);font-size:11px;margin-left:3px}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--line)}th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}th:first-child,td:first-child{text-align:left}td input{width:96px;background:#0f1c2b;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 8px;text-align:right}td:first-child{font-weight:600}.legend{font-size:12px;color:var(--muted);margin-top:10px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:30px 0 12px}.section-head h2{margin:0;font-size:24px;letter-spacing:-.4px}.section-head p{margin:2px 0 0;color:var(--muted);font-size:13px}.filters{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 16px}.filter{border:1px solid var(--line);background:var(--bg2);color:var(--muted);padding:6px 11px;border-radius:99px;font-size:12px;cursor:pointer}.filter.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.agents{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.agent{background:linear-gradient(180deg,#192b3e,#142335);border:1px solid var(--line);border-left:3px solid var(--info);border-radius:13px;padding:15px;min-height:230px;display:flex;flex-direction:column}.agent.status-ok{border-left-color:var(--ok)}.agent.status-warn{border-left-color:var(--warn)}.agent.status-info{border-left-color:var(--info)}.agent .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}.num{font-weight:800;color:#6b8198}.agent h3{font-size:16px;margin:0 0 4px;line-height:1.25}.agent .role{font-size:12px;color:var(--muted);margin:0 0 10px;flex:1}.metric-a{font-size:19px;font-weight:800;letter-spacing:-.3px;margin:2px 0 8px}.agent details{border-top:1px solid var(--line);padding-top:8px}.agent summary{cursor:pointer;color:#93c5fd;font-size:12px;font-weight:600}.agent details p{font-size:12px;color:#cbd5e1;margin:8px 0}.agent .method{display:block;font-size:11px;color:#7f93a8}
+.status{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px}.status.ok{color:var(--ok);background:rgba(52,211,153,.12)}.status.warn{color:var(--warn);background:rgba(251,191,36,.12)}.status.info{color:var(--info);background:rgba(96,165,250,.12)}
+.report{margin-top:26px}.summary{font-size:15px;line-height:1.75;background:#0f1c2b;border:1px solid var(--line);border-radius:12px;padding:16px}.mini{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}.mini .card{margin:0;background:#0f1c2b}.mini h3{margin:0 0 6px;font-size:15px}.mini p{margin:0;color:var(--muted);font-size:13px}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:26px 0 38px;color:var(--muted);font-size:12px;text-align:center}.hidden{display:none!important}
+@media(max-width:900px){.dashboard{grid-template-columns:repeat(2,1fr)}.form{grid-template-columns:repeat(2,1fr)}.agents{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.hero{padding-top:30px}.dashboard,.form,.agents,.mini{grid-template-columns:1fr}.card{padding:16px}.hdr{height:58px}.brand small{display:none}}
+@media print{body{background:#fff;color:#111}header,.actions,.filters,.note,.btn{display:none!important}.wrap{max-width:none}.card,.agent,.metric,.summary{background:#fff;color:#111;border-color:#bbb;box-shadow:none}.agent{break-inside:avoid}.metric .val,.metric .lab,.agent .role,.agent details p,.agent .method,.muted,.card .sub,.legend{color:#333}a{color:#111}}
+</style>
+</head>
+<body>
+<header><div class="wrap hdr"><div class="brand"><img src="icon-192.png" alt="ThermoScanAI"><div><strong>ThermoScanAI PRO BIM</strong><small>Pré-audit thermique · système multi-agents local</small></div></div><span class="badge">Bêta professionnelle</span></div></header>
+<main class="wrap">
+<section class="hero">
+  <span class="kicker">Pré-audit thermique · 25 agents logiciels</span>
+  <h1>Analyser le bâtiment,<br>poste par poste.</h1>
+  <p>Un cockpit de 25 agents déterministes pour estimer les déperditions, comparer des scénarios de travaux et préparer une synthèse professionnelle. Tout s'exécute dans votre navigateur, sans clé API et sans envoi de données.</p>
+  <div class="pills"><span class="pill good" id="backendPill">Connexion backend…</span><span class="pill">25 agents</span><span class="pill">Calcul local</span><span class="pill">Scénarios chiffrés</span><span class="pill warn">Estimations indicatives — pas un DPE</span></div>
+  <div class="actions"><button class="btn primary" id="runBtn">Lancer les 25 agents</button><button class="btn" id="resetBtn">Charger l'exemple</button><button class="btn" id="exportBtn">Exporter JSON</button><button class="btn" id="printBtn">Imprimer / PDF</button></div>
+  <p class="note" id="note">Exemple préchargé : maison individuelle de 100 m², isolée par hypothèse avec des coefficients U déclaratifs. Modifiez les valeurs puis relancez les agents.</p>
+</section>
+<section class="dashboard" aria-label="Indicateurs">
+  <div class="metric"><div class="val" id="mAgents">0/25</div><div class="lab">agents exécutés</div></div>
+  <div class="metric"><div class="val" id="mNeed">—</div><div class="lab">besoin de chauffage estimé</div></div>
+  <div class="metric"><div class="val" id="mCost">—</div><div class="lab">coût de chauffage annuel indicatif</div></div>
+  <div class="metric"><div class="val" id="mQuality">—</div><div class="lab">qualité des données saisies</div></div>
+</section>
+<section class="card">
+  <h2>Données du bâtiment</h2><p class="sub">Les champs sont des hypothèses de travail. Les valeurs par défaut servent seulement à démontrer le moteur.</p>
+  <div class="form">
+    <div class="field"><label for="usage">Usage</label><select id="usage"><option>Maison individuelle</option><option>Appartement</option><option>Immeuble collectif</option><option>Bureaux / tertiaire</option><option>Autre bâtiment</option></select></div>
+    <div class="field"><label for="surface">Surface chauffée</label><input id="surface" type="number" min="1" step="1"></div>
+    <div class="field"><label for="zone">Zone climatique</label><select id="zone"><option>H1</option><option>H2</option><option>H3</option></select></div>
+    <div class="field"><label for="year">Année de construction</label><input id="year" type="number" min="1800" max="2030"></div>
+    <div class="field"><label for="energy">Énergie de chauffage</label><select id="energy"><option>Gaz naturel</option><option>Fioul</option><option>Électricité</option><option>PAC</option><option>Bois</option></select></div>
+    <div class="field"><label for="eff">Rendement / COP <span class="unit">%</span></label><input id="eff" type="number" min="20" max="120" step="1"></div>
+    <div class="field"><label for="price">Prix énergie <span class="unit">€/kWh</span></label><input id="price" type="number" min="0" step="0.01"></div>
+    <div class="field"><label for="occupants">Occupants</label><input id="occupants" type="number" min="0" step="1"></div>
+    <div class="field"><label for="ach">Renouvellement d'air <span class="unit">vol/h</span></label><input id="ach" type="number" min="0.1" max="5" step="0.05"></div>
+    <div class="field"><label for="recovery">Récupération chaleur <span class="unit">%</span></label><input id="recovery" type="number" min="0" max="95" step="1"></div>
+    <div class="field"><label for="lightingPower">Éclairage <span class="unit">W/m²</span></label><input id="lightingPower" type="number" min="0" step="0.5"></div>
+    <div class="field"><label for="lightingHours">Durée éclairage <span class="unit">h/an</span></label><input id="lightingHours" type="number" min="0" step="50"></div>
+    <div class="field"><label for="pvArea">Surface PV envisagée <span class="unit">m²</span></label><input id="pvArea" type="number" min="0" step="1"></div>
+  </div>
+</section>
+<section class="card">
+  <h2>Enveloppe et scénario de travaux</h2><p class="sub">Coefficients U en W/m²K et montants en euros : données de démonstration à remplacer par vos mesures, fiches techniques et devis.</p>
+  <div class="table-wrap"><table id="envTable"><thead><tr><th>Poste</th><th>Surface m²</th><th>U actuel</th><th>U visé</th><th>Coût estimé €</th></tr></thead><tbody></tbody></table></div>
+  <div class="form" style="margin-top:16px">
+    <div class="field"><label for="bridgeLength">Ponts thermiques — longueur <span class="unit">m</span></label><input id="bridgeLength" type="number" min="0" step="1"></div>
+    <div class="field"><label for="psi">Psi actuel <span class="unit">W/mK</span></label><input id="psi" type="number" min="0" step="0.01"></div>
+    <div class="field"><label for="psiTarget">Psi visé <span class="unit">W/mK</span></label><input id="psiTarget" type="number" min="0" step="0.01"></div>
+    <div class="field"><label for="bridgeCost">Coût traitement <span class="unit">€</span></label><input id="bridgeCost" type="number" min="0" step="100"></div>
+  </div>
+  <p class="legend">DJU indicatifs intégrés : H1 2 600 · H2 2 000 · H3 1 200. Volume estimé avec une hauteur forfaitaire de 2,5 m. Aucun résultat n'est un DPE, un audit réglementaire ou une offre de travaux.</p>
+</section>
+<section>
+  <div class="section-head"><div><h2>Cockpit des 25 agents</h2><p id="agentsSub">Chaque carte présente la mission, la métrique produite, le calcul et ses limites.</p></div><span class="pill good" id="agentCount">0/25 exécutés</span></div>
+  <div id="filters" class="filters"></div>
+  <div id="agents" class="agents"></div>
+</section>
+<section class="report card">
+  <h2>Synthèse et contrôle qualité</h2><p class="sub">Texte généré par le Rédacteur à partir des résultats numériques des autres agents.</p>
+  <div class="summary" id="summary">Lancez les 25 agents.</div>
+  <div class="mini"><div class="card"><h3>Potentiel du scénario</h3><p id="scenarioText">—</p></div><div class="card"><h3>Contrôleur qualité</h3><p id="qcText">—</p></div></div>
+</section>
+</main>
+<footer><div class="wrap">ThermoScanAI PRO BIM — version bêta professionnelle · Setprom / AXON-GNOSE · thermoscanai@gmail.com · 07 53 89 55 77<br>Outil d'aide à la décision. Estimations indicatives hors DPE et hors audit énergétique réglementaire. Aucune donnée n'est envoyée à un serveur.</div></footer>
+<script type="module">
+import { DEMO_INPUT, AGENTS, runAll } from './engine.js';
+let state = null;
+let backendReady = false;
+let activeGroup = 'Tous';
+const $ = id => document.getElementById(id);
+const nf = (x,d=0) => Number(x).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fillForm(d){
+  $('usage').value=d.usage; $('surface').value=d.surface; $('zone').value=d.zone; $('year').value=d.year; $('energy').value=d.energy;
+  $('eff').value=Math.round(d.eff*100); $('price').value=d.price; $('occupants').value=d.occupants; $('ach').value=d.ach; $('recovery').value=Math.round(d.recovery*100);
+  $('lightingPower').value=d.lightingPower; $('lightingHours').value=d.lightingHours; $('pvArea').value=d.pvArea;
+  $('bridgeLength').value=d.bridgeLength; $('psi').value=d.psi; $('psiTarget').value=d.psiTarget; $('bridgeCost').value=d.bridgeCost;
+  const tb=document.querySelector('#envTable tbody'); tb.innerHTML='';
+  d.env.forEach(e=>{const tr=document.createElement('tr');tr.dataset.id=e.id;tr.innerHTML='<td>'+esc(e.label)+'</td><td><input class="area" type="number" min="0" step="1" value="'+e.area+'"></td><td><input class="u" type="number" min="0" step="0.01" value="'+e.u+'"></td><td><input class="uTarget" type="number" min="0" step="0.01" value="'+e.uTarget+'"></td><td><input class="cost" type="number" min="0" step="100" value="'+e.cost+'"></td>';tb.appendChild(tr);});
+}
+function readInput(){
+  const val=id=>parseFloat($(id).value);
+  return {usage:$('usage').value,surface:val('surface'),zone:$('zone').value,year:val('year'),energy:$('energy').value,eff:val('eff')/100,price:val('price'),occupants:val('occupants'),ach:val('ach'),recovery:val('recovery')/100,lightingPower:val('lightingPower'),lightingHours:val('lightingHours'),pvArea:val('pvArea'),bridgeLength:val('bridgeLength'),psi:val('psi'),psiTarget:val('psiTarget'),bridgeCost:val('bridgeCost'),env:[...document.querySelectorAll('#envTable tbody tr')].map(tr=>({id:tr.dataset.id,label:tr.children[0].textContent,area:parseFloat(tr.querySelector('.area').value),u:parseFloat(tr.querySelector('.u').value),uTarget:parseFloat(tr.querySelector('.uTarget').value),cost:parseFloat(tr.querySelector('.cost').value)}))};
+}
+function renderFilters(){
+  const groups=['Tous',...new Set(AGENTS.map(a=>a.group))]; const box=$('filters'); box.innerHTML='';
+  groups.forEach(g=>{const b=document.createElement('button');b.className='filter'+(g===activeGroup?' active':'');b.textContent=g==='Tous'?'Tous les agents ('+AGENTS.length+')':g;b.onclick=()=>{activeGroup=g;renderFilters();renderAgents();};box.appendChild(b);});
+}
+function renderAgents(){
+  if(!state)return; const box=$('agents'); box.innerHTML=''; const shown=state.results.filter(r=>activeGroup==='Tous'||r.group===activeGroup);
+  shown.forEach(r=>{const i=AGENTS.findIndex(a=>a.id===r.id)+1; const d=document.createElement('article'); d.className='agent status-'+r.status; d.dataset.id=r.id;
+    d.innerHTML='<div class="top"><span class="num">AGENT '+String(i).padStart(2,'0')+'</span><span>'+esc(r.group)+'</span></div><h3>'+esc(r.name)+'</h3><p class="role">'+esc(r.role)+'</p><div class="metric-a">'+esc(r.metric)+'</div><span class="status '+r.status+'">'+(r.status==='ok'?'Validé':r.status==='warn'?'À vérifier':'Information')+'</span><details><summary>Voir le résultat et la méthode</summary><p>'+esc(r.detail)+'</p><code class="method">Méthode : '+esc(r.method)+'</code></details>'; box.appendChild(d);});
+  $('agentCount').textContent=state.results.length+'/25 exécutés'; $('mAgents').textContent=state.results.length+'/25';
+}
+async function run(){
+  try{
+    const input=readInput();
+    if(backendReady){
+      const resp=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input})});
+      const out=await resp.json(); if(!resp.ok||!out.ok) throw new Error(out.error||'Erreur du backend');
+      state={ctx:{need:out.synthese.needKwhAn,heatingCost:out.synthese.heatingCostEurAn,quality:out.synthese.quality,totalGain:out.synthese.totalGainKwhAn,totalCost:out.synthese.totalCostEur},results:out.agents,at:out.at,backend:true,id:out.id};
+    } else { state=runAll(input); state.backend=false; }
+    $('mNeed').textContent=nf(state.ctx.need)+' kWh/an'; $('mCost').textContent=nf(state.ctx.heatingCost)+' €/an'; $('mQuality').textContent=state.ctx.quality+'/100';
+    renderFilters(); renderAgents();
+    $('summary').textContent=state.results.find(r=>r.id==='redacteur').detail;
+    $('scenarioText').textContent='Gain cumulé estimé : '+nf(state.ctx.totalGain)+' kWh/an, soit '+nf(100*state.ctx.totalGain/state.ctx.need,1)+' % du besoin. Coût des hypothèses de travaux : '+nf(state.ctx.totalCost)+' €. Classement : voir Priorisateur.';
+    $('qcText').textContent=state.results.find(r=>r.id==='controle').detail;
+    $('note').textContent='Calcul exécuté le '+new Date(state.at).toLocaleString('fr-FR')+(state.backend?' via le backend sécurisé (API /api/run)':' localement dans le navigateur (backend non joint)')+'. Les hypothèses restent modifiables ; aucun résultat n’est un DPE.';
+  }catch(e){ $('summary').textContent='Erreur de saisie : '+e.message; $('note').textContent='Corrigez les valeurs signalées puis relancez les 25 agents.'; }
+}
+$('runBtn').onclick=run;
+$('resetBtn').onclick=()=>{fillForm(DEMO_INPUT);run();};
+$('printBtn').onclick=()=>window.print();
+$('exportBtn').onclick=()=>{ if(!state){run();} const blob=new Blob([JSON.stringify({logiciel:'ThermoScanAI PRO BIM',version:'beta-professionnelle',disclaimer:"Estimations indicatives. Ce n'est pas un DPE.",sortie:state},null,2)],{type:'application/json'}); const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='thermoscanai-pro-bim-rapport.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000); };
+document.querySelectorAll('main input, main select').forEach(el=>el.addEventListener('change',()=>{ $('note').textContent='Paramètre modifié — cliquez sur « Lancer les 25 agents » pour recalculer.'; }));
+(async()=>{ try{ const r=await fetch('/api/health',{cache:'no-store'}); const j=await r.json(); if(r.ok&&j.ok&&j.agents===25){ backendReady=true; const pill=$('backendPill'); pill.textContent='Backend connecté'; pill.className='pill good'; } else { const pill=$('backendPill'); pill.textContent='Moteur local'; pill.className='pill'; } }catch(e){ const pill=$('backendPill'); pill.textContent='Moteur local'; pill.className='pill'; } fillForm(DEMO_INPUT); run(); })();
+</script>
+</body>
+</html>
