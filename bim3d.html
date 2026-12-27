@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThermoScanAI PRO - Maquette 3D et IFC</title>
+<style>
+:root{--bg:#07111f;--panel:#0d1b2f;--line:#25415f;--text:#eaf2fb;--muted:#94a9c1;--accent:#39c6a3;--accent2:#7cc4ff;--danger:#ff7b7b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#081426;border-bottom:1px solid var(--line);z-index:5}
+a{color:var(--accent2);text-decoration:none}
+.btn,button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10px;background:#18314f;color:var(--text);padding:8px 11px;text-decoration:none;display:inline-block}
+.btn:hover,button:hover{filter:brightness(1.12)}
+button.primary{background:var(--accent);color:#052018;border-color:transparent;font-weight:700}
+button.danger{background:#3b1e27;border-color:#63313c}
+button:disabled{opacity:.5;cursor:not-allowed}
+main{flex:1;min-height:0;display:grid;grid-template-columns:270px 1fr}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:12px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+aside h2{font-size:14px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:10px 0 2px}
+aside p{font-size:13px;color:var(--muted);margin:0}
+#viewport{position:relative;min-width:0;min-height:0;background:radial-gradient(circle at 50% 30%,#1b3a57 0,#091524 70%)}
+#viewport canvas{display:block;width:100%;height:100%}
+#status{font-size:13px;color:var(--muted);min-height:38px;white-space:pre-wrap}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;background:#17304c;color:var(--accent2);font-size:12px}
+.legend{font-size:12px;color:var(--muted)}
+input[type=file]{max-width:100%}
+@media(max-width:760px){main{grid-template-columns:1fr;grid-template-rows:auto 1fr}aside{border-right:0;border-bottom:1px solid var(--line);max-height:44vh}}
+</style>
+</head>
+<body>
+<header>
+  <div><strong>ThermoScanAI PRO - Maquette 3D / IFC</strong> <span class="pill">Three.js + web-ifc</span></div>
+  <a class="btn" href="atelier.html">Retour a l'atelier</a>
+</header>
+<main>
+  <aside>
+    <button id="btnSample" class="primary">Charger la maison exemple</button>
+    <button id="btnTop">Vue de dessus</button>
+    <button id="btnOrbit">Vue 3D</button>
+    <h2>Importer un modele IFC</h2>
+    <input id="fileIfc" type="file" accept=".ifc,application/x-step">
+    <button id="btnIfcDemo">Charger un IFC de demonstration</button>
+    <h2>Actions</h2>
+    <button id="btnCapture">Telecharger une capture PNG</button>
+    <button id="btnReset" class="danger">Vider la scene</button>
+    <h2>Etat</h2>
+    <div id="status">Chargement du moteur 3D...</div>
+    <div class="legend">Glisser : tourner. Molette : zoom. Clic droit ou deux doigts : deplacer. Les murs de la maison exemple sont de vrais volumes 3D, pas un dessin 2D.</div>
+  </aside>
+  <div id="viewport"></div>
+</main>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+    "web-ifc": "https://cdn.jsdelivr.net/npm/web-ifc@0.0.77/web-ifc-api.js"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { IfcAPI } from 'web-ifc';
+
+const viewport = document.getElementById('viewport');
+const statusEl = document.getElementById('status');
+function setStatus(t){ statusEl.textContent = t; }
+
+let renderer;
+try{
+  renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+}catch(err){
+  setStatus('WebGL indisponible dans ce navigateur : ' + err.message);
+  throw err;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+viewport.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1b2d);
+scene.fog = new THREE.Fog(0x0b1b2d, 45, 110);
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.05, 300);
+camera.position.set(17, 13, 17);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.target.set(0, 1.4, 0);
+controls.maxPolarAngle = Math.PI / 2 - 0.02;
+controls.minDistance = 2;
+controls.maxDistance = 90;
+
+const hemi = new THREE.HemisphereLight(0xd9efff, 0x17202a, 2.1);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff0dd, 3.2);
+sun.position.set(18, 24, 10);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -24; sun.shadow.camera.right = 24;
+sun.shadow.camera.top = 24; sun.shadow.camera.bottom = -24;
+sun.shadow.camera.near = 1; sun.shadow.camera.far = 80;
+scene.add(sun);
+scene.add(new THREE.AmbientLight(0x8fb4d8, 0.55));
+
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(38, 64),
+  new THREE.MeshStandardMaterial({color:0x1e3d2a, roughness:1})
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.21;
+ground.receiveShadow = true;
+scene.add(ground);
+const grid = new THREE.GridHelper(70, 70, 0x305d80, 0x1c354b);
+grid.position.y = -0.2;
+grid.material.transparent = true;
+grid.material.opacity = 0.48;
+scene.add(grid);
+
+let modelRoot = new THREE.Group();
+scene.add(modelRoot);
+
+function resize(){
+  const w = viewport.clientWidth, h = viewport.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / Math.max(1, h);
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+
+function animate(){
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+function disposeObject(obj){
+  obj.traverse(function(o){
+    if(o.geometry) o.geometry.dispose();
+    if(o.material){
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach(function(m){ m.dispose(); });
+    }
+  });
+}
+function clearModel(){
+  scene.remove(modelRoot);
+  disposeObject(modelRoot);
+  modelRoot = new THREE.Group();
+  scene.add(modelRoot);
+}
+
+const mats = {
+  wall: new THREE.MeshStandardMaterial({color:0xe9e1d3, roughness:0.86, metalness:0.02}),
+  wallInt: new THREE.MeshStandardMaterial({color:0xf1eee8, roughness:0.9}),
+  roof: new THREE.MeshStandardMaterial({color:0x263746, roughness:0.72, metalness:0.15}),
+  slab: new THREE.MeshStandardMaterial({color:0xb9b4a9, roughness:0.92}),
+  glass: new THREE.MeshPhysicalMaterial({color:0x8dd7ff, roughness:0.05, metalness:0.05, transparent:true, opacity:0.38, transmission:0.15, side:THREE.DoubleSide}),
+  frame: new THREE.MeshStandardMaterial({color:0x1d2934, roughness:0.4, metalness:0.45}),
+  door: new THREE.MeshStandardMaterial({color:0x8b5e3c, roughness:0.62}),
+  wood: new THREE.MeshStandardMaterial({color:0xb8875a, roughness:0.78}),
+  floor: new THREE.MeshStandardMaterial({color:0xc7b299, roughness:0.86})
+};
+function box(w,h,d,material,x,y,z,parent){
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), material);
+  mesh.position.set(x,y,z);
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  (parent || modelRoot).add(mesh);
+  return mesh;
+}
+function addWallX(x1,x2,z,thick,height,y0,material,openings){
+  openings = (openings || []).slice().sort(function(a,b){return a.start-b.start;});
+  let cur = x1;
+  openings.forEach(function(op){
+    if(op.start > cur) box(op.start-cur,height,thick,material,(cur+op.start)/2,y0+height/2,z);
+    if(op.bottom > 0) box(op.end-op.start,op.bottom,thick,material,(op.start+op.end)/2,y0+op.bottom/2,z);
+    if(op.top < height) box(op.end-op.start,height-op.top,thick,material,(op.start+op.end)/2,y0+(op.top+height)/2,z);
+    cur = op.end;
+  });
+  if(cur < x2) box(x2-cur,height,thick,material,(cur+x2)/2,y0+height/2,z);
+}
+function addWallZ(x,z1,z2,thick,height,y0,material,openings){
+  openings = (openings || []).slice().sort(function(a,b){return a.start-b.start;});
+  let cur = z1;
+  openings.forEach(function(op){
+    if(op.start > cur) box(thick,height,op.start-cur,material,x,y0+height/2,(cur+op.start)/2);
+    if(op.bottom > 0) box(thick,op.bottom,op.end-op.start,material,x,y0+op.bottom/2,(op.start+op.end)/2);
+    if(op.top < height) box(thick,height-op.top,op.end-op.start,material,x,y0+(op.top+height)/2,(op.start+op.end)/2);
+    cur = op.end;
+  });
+  if(cur < z2) box(thick,height,z2-cur,material,x,y0+height/2,(cur+z2)/2);
+}
+function addGlassX(x1,x2,z,bottom,top){
+  const w = x2-x1-0.04, h = top-bottom-0.04;
+  box(w,h,0.03,mats.glass,(x1+x2)/2,bottom+h/2+0.02,z+0.105);
+  box(w+0.06,0.05,0.07,mats.frame,(x1+x2)/2,bottom+0.02,z+0.105);
+  box(w+0.06,0.05,0.07,mats.frame,(x1+x2)/2,top-0.02,z+0.105);
+  box(0.05,h+0.04,0.07,mats.frame,x1+0.02,(bottom+top)/2,z+0.105);
+  box(0.05,h+0.04,0.07,mats.frame,x2-0.02,(bottom+top)/2,z+0.105);
+}
+function addGlassZ(x,z1,z2,bottom,top){
+  const w = z2-z1-0.04, h = top-bottom-0.04;
+  box(0.03,h,w,mats.glass,x+0.105,bottom+h/2+0.02,(z1+z2)/2);
+  box(0.07,0.05,w+0.06,mats.frame,x+0.105,bottom+0.02,(z1+z2)/2);
+  box(0.07,0.05,w+0.06,mats.frame,x+0.105,top-0.02,(z1+z2)/2);
+  box(0.07,h+0.04,0.05,mats.frame,x+0.105,(bottom+top)/2,z1+0.02);
+  box(0.07,h+0.04,0.05,mats.frame,x+0.105,(bottom+top)/2,z2-0.02);
+}
+
+function buildSampleHouse(){
+  clearModel();
+  const H = 2.8;
+  // dalle et sol
+  box(12.5,0.18,8.5,mats.slab,0,-0.09,0);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(11.7,7.7), mats.floor);
+  floor.rotation.x = -Math.PI/2; floor.position.y = 0.012; floor.receiveShadow = true; modelRoot.add(floor);
+  // murs exterieurs avec vraies ouvertures
+  const backWindows = [{start:-4.7,end:-2.7,bottom:1.0,top:2.25},{start:1.4,end:3.6,bottom:1.0,top:2.25}];
+  const frontWindows = [{start:-4.7,end:-2.7,bottom:1.0,top:2.25},{start:-1.0,end:1.2,bottom:1.0,top:2.25},{start:3.75,end:4.85,bottom:0.0,top:2.15}];
+  addWallX(-6,6,-3.9,0.22,H,0,mats.wall,backWindows);
+  addWallX(-6,6,3.9,0.22,H,0,mats.wall,frontWindows);
+  addWallZ(-6,-3.9,3.9,0.22,H,0,mats.wall,[{start:-1.8,end:0.2,bottom:1.0,top:2.25},{start:1.4,end:3.2,bottom:1.0,top:2.25}]);
+  addWallZ(6,-3.9,3.9,0.22,H,0,mats.wall,[{start:-3.0,end:-1.0,bottom:1.0,top:2.25},{start:0.6,end:2.4,bottom:0.6,top:2.25}]);
+  // vitrages
+  backWindows.forEach(function(o){ addGlassX(o.start,o.end,-3.9,o.bottom,o.top); });
+  frontWindows.slice(0,2).forEach(function(o){ addGlassX(o.start,o.end,3.9,o.bottom,o.top); });
+  [{start:-1.8,end:0.2,bottom:1.0,top:2.25},{start:1.4,end:3.2,bottom:1.0,top:2.25}].forEach(function(o){ addGlassZ(-6,o.start,o.end,o.bottom,o.top); });
+  [{start:-3.0,end:-1.0,bottom:1.0,top:2.25},{start:0.6,end:2.4,bottom:0.6,top:2.25}].forEach(function(o){ addGlassZ(6,o.start,o.end,o.bottom,o.top); });
+  // porte d'entree dans l'ouverture avant
+  box(1.05,2.08,0.07,mats.door,4.3,1.04,3.9+0.02);
+  box(0.04,2.1,0.1,mats.frame,3.8,1.05,3.9); box(0.04,2.1,0.1,mats.frame,4.8,1.05,3.9); box(1.04,0.05,0.1,mats.frame,4.3,2.1,3.9);
+  // cloisons interieures avec passages
+  addWallX(-6,6,0.2,0.12,2.65,0,mats.wallInt,[{start:-3.6,end:-2.6,bottom:0,top:2.1},{start:2.1,end:3.1,bottom:0,top:2.1}]);
+  addWallZ(0.4,-3.9,0.2,0.12,2.65,0,mats.wallInt,[{start:-2.3,end:-1.3,bottom:0,top:2.1}]);
+  addWallZ(2.2,0.2,3.9,0.12,2.65,0,mats.wallInt,[{start:2.0,end:3.0,bottom:0,top:2.1}]);
+  // toit plat avec debord
+  box(12.9,0.22,8.9,mats.roof,0,H+0.11,0);
+  box(13.05,0.12,9.05,mats.roof,0,H+0.28,0);
+  // terrace bois et mobilier simple
+  box(3.4,0.12,2.4,mats.wood,3.1,0.02,5.2);
+  box(1.7,0.72,0.78,mats.wood,0.5,0.38,5.0);
+  [[-0.9,4.65],[-0.9,5.35],[1.9,4.65],[1.9,5.35]].forEach(function(p){ box(0.08,0.68,0.08,mats.wood,p[0],0.36,p[1]); });
+  // arbres simples
+  [[-8,4],[-8.5,-2],[8.2,4.2]].forEach(function(p){
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.2,2.2,10), new THREE.MeshStandardMaterial({color:0x5b3b24,roughness:1}));
+    trunk.position.set(p[0],0.9,p[1]); trunk.castShadow=true; modelRoot.add(trunk);
+    const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(1.1,1), new THREE.MeshStandardMaterial({color:0x2f7b45,roughness:0.95}));
+    crown.position.set(p[0],2.55,p[1]); crown.castShadow=true; modelRoot.add(crown);
+  });
+  setStatus('Maison exemple chargee : volumes 3D reels, ouvertures, toit, terrasse. Faites glisser pour orbiter.');
+  fitView();
+}
+
+function fitView(label){
+  const box3 = new THREE.Box3().setFromObject(modelRoot);
+  if(box3.isEmpty()) return;
+  const center = box3.getCenter(new THREE.Vector3());
+  const size = box3.getSize(new THREE.Vector3());
+  const maxDim = Math.max(size.x, size.y, size.z);
+  controls.target.copy(center);
+  if(label === 'top'){
+    camera.position.set(center.x + 0.01, center.y + maxDim*1.6, center.z + 0.01);
+  }else{
+    camera.position.set(center.x + maxDim*1.25, center.y + maxDim*0.95, center.z + maxDim*1.25);
+  }
+  controls.update();
+}
+
+// ---------- IFC ----------
+let ifcAPI = null;
+async function ensureIfc(){
+  if(ifcAPI) return ifcAPI;
+  setStatus('Initialisation du moteur IFC (web-ifc)...');
+  ifcAPI = new IfcAPI();
+  ifcAPI.SetWasmPath('https://cdn.jsdelivr.net/npm/web-ifc@0.0.77/');
+  await ifcAPI.Init();
+  return ifcAPI;
+}
+function colorFromPlaced(c){
+  try{
+    if(c && typeof c === 'object'){
+      if(typeof c.r === 'number') return {r:c.r,g:c.g,b:c.b,a:(typeof c.a==='number'?c.a:1)};
+      if(typeof c.x === 'number') return {r:c.x,g:c.y,b:c.z,a:(typeof c.w==='number'?c.w:1)};
+    }
+  }catch(e){}
+  return {r:0.78,g:0.8,b:0.82,a:1};
+}
+async function loadIfcBuffer(buffer, name){
+  try{
+    const api = await ensureIfc();
+    clearModel();
+    setStatus('Lecture de ' + name + ' ...');
+    const data = new Uint8Array(buffer);
+    const modelID = api.OpenModel(data, {COORDINATE_TO_ORIGIN:true});
+    let meshCount = 0, vertexTris = 0;
+    const matCache = {};
+    api.StreamAllMeshes(modelID, function(flatMesh){
+      const placedGeometries = flatMesh.geometries;
+      for(let i=0;i<placedGeometries.size();i++){
+        const pg = placedGeometries.get(i);
+        const geom = api.GetGeometry(modelID, pg.geometryExpressID);
+        const raw = api.GetVertexArray(geom.GetVertexData(), geom.GetVertexDataSize());
+        const indices = api.GetIndexArray(geom.GetIndexData(), geom.GetIndexDataSize());
+        const n = raw.length / 6;
+        const positions = new Float32Array(n * 3);
+        const normals = new Float32Array(n * 3);
+        for(let k=0;k<n;k++){
+          positions[k*3] = raw[k*6];
+          positions[k*3+1] = raw[k*6+1];
+          positions[k*3+2] = raw[k*6+2];
+          normals[k*3] = raw[k*6+3];
+          normals[k*3+1] = raw[k*6+4];
+          normals[k*3+2] = raw[k*6+5];
+        }
+        const bg = new THREE.BufferGeometry();
+        bg.setAttribute('position', new THREE.BufferAttribute(positions,3));
+        bg.setAttribute('normal', new THREE.BufferAttribute(normals,3));
+        bg.setIndex(new THREE.BufferAttribute(indices,1));
+        const c = colorFromPlaced(pg.color);
+        const key = [c.r.toFixed(2),c.g.toFixed(2),c.b.toFixed(2),c.a.toFixed(2)].join('_');
+        let mat = matCache[key];
+        if(!mat){
+          mat = new THREE.MeshStandardMaterial({color:new THREE.Color(c.r,c.g,c.b), roughness:0.82, metalness:0.05, transparent:c.a<0.99, opacity:c.a, side:THREE.DoubleSide});
+          matCache[key] = mat;
+        }
+        const mesh = new THREE.Mesh(bg, mat);
+        const m4 = new THREE.Matrix4().fromArray(pg.flatTransformation);
+        mesh.matrix.copy(m4);
+        mesh.matrixAutoUpdate = false;
+        mesh.castShadow = true; mesh.receiveShadow = true;
+        modelRoot.add(mesh);
+        meshCount++;
+        vertexTris += indices.length / 3;
+      }
+    });
+    api.CloseModel(modelID);
+    fitView();
+    setStatus('IFC charge : ' + name + ' | ' + meshCount + ' objets 3D, ' + Math.round(vertexTris) + ' triangles.');
+  }catch(err){
+    console.error(err);
+    setStatus('Import IFC impossible : ' + (err && err.message ? err.message : String(err)));
+  }
+}
+
+document.getElementById('fileIfc').addEventListener('change', async function(e){
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  setStatus('Chargement du fichier ' + f.name + ' ...');
+  const buf = await f.arrayBuffer();
+  await loadIfcBuffer(buf, f.name);
+});
+document.getElementById('btnIfcDemo').addEventListener('click', async function(){
+  const url = 'https://threejs.org/examples/models/ifc/rac_advanced_sample_project.ifc';
+  setStatus('Telechargement du modele IFC de demonstration...');
+  try{
+    const r = await fetch(url);
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const buf = await r.arrayBuffer();
+    await loadIfcBuffer(buf, 'rac_advanced_sample_project.ifc');
+  }catch(err){
+    setStatus('Exemple IFC distant indisponible : ' + err.message + '. Utilisez Importer un modele IFC.');
+  }
+});
+document.getElementById('btnSample').addEventListener('click', buildSampleHouse);
+document.getElementById('btnTop').addEventListener('click', function(){ fitView('top'); });
+document.getElementById('btnOrbit').addEventListener('click', function(){ fitView(); });
+document.getElementById('btnReset').addEventListener('click', function(){ clearModel(); setStatus('Scene vide.'); });
+document.getElementById('btnCapture').addEventListener('click', function(){
+  renderer.render(scene, camera);
+  const a = document.createElement('a'); a.href = renderer.domElement.toDataURL('image/png'); a.download = 'thermoscan-maquette-3d.png'; a.click();
+});
+
+buildSampleHouse();
+</script>
+</body>
+</html>
