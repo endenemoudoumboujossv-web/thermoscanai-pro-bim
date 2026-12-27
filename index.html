@@ -39,6 +39,7 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding:26px 0 38px;colo
 .tool-link{border-top:1px solid var(--line);padding-top:8px;margin-top:auto;color:#cbd5e1;font-size:12px}
 .reco-box{background:#101d2c;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}.reco-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:10px}.reco-item{display:flex;gap:10px;align-items:flex-start;background:#152334;border-radius:10px;padding:10px}.reco-item .rank{background:rgba(249,115,22,.18);border:1px solid rgba(249,115,22,.4);color:var(--accent2);border-radius:8px;min-width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800}.reco-item strong{display:block;font-size:13.5px}.reco-why{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 @media(max-width:720px){.toolbar{grid-template-columns:1fr 1fr}.hero-logo{width:128px;height:128px}}
+.workspace-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 12px}.workspace-tab{border:1px solid var(--line);background:var(--bg2);color:var(--muted);padding:9px 15px;border-radius:10px;font-weight:700;cursor:pointer}.workspace-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}.device-form{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}.device-form .field input,.device-form .field select{width:100%;background:#0f1c2b;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:9px 10px}.device-table td small{color:var(--muted)}#pointsSvg{width:100%;height:300px;background:#0f1c2b;border:1px solid var(--line);border-radius:12px}.metrics-box{background:#0f1c2b;border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;color:var(--muted);font-size:13px}@media(max-width:900px){.device-form{grid-template-columns:repeat(2,1fr)}}@media(max-width:620px){.device-form{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -88,10 +89,43 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding:26px 0 38px;colo
   </div>
   <p class="legend">DJU indicatifs intégrés : H1 2 600 · H2 2 000 · H3 1 200. Volume estimé avec une hauteur forfaitaire de 2,5 m. Aucun résultat n'est un DPE, un audit réglementaire ou une offre de travaux.</p>
 </section>
-<section>
+<div class="workspace-tabs" role="tablist" aria-label="Espaces de travail"><button class="workspace-tab active" id="tabCockpit" type="button">Cockpit 25 agents</button><button class="workspace-tab" id="tabDevices" type="button">Appareils & métré</button></div>
+<section id="panelCockpit">
   <div class="section-head"><div><h2>Cockpit des 25 agents</h2><p id="agentsSub">Chaque carte présente la mission, la métrique produite, le calcul et ses limites.</p></div><span class="pill good" id="agentCount">0/25 exécutés</span></div>
   <div id="filters" class="filters"></div>
   <div id="agents" class="agents"></div>
+</section>
+<section id="panelDevices" class="hidden">
+  <div class="section-head"><div><h2>Appareils, mesures et métré</h2><p class="sub">Parc, calibrations, acquisitions, import CSV/JSON et topographie. Les mesures « mesuré » alimentent les agents ; les données déclaratives ou absentes passent en « À vérifier ».</p></div><span class="pill" id="deviceCount">0 appareil</span></div>
+  <div class="card"><h2>Parc d’appareils</h2><p class="sub">Identifiant, type du registre, marque/modèle saisis, n° de série facultatif, précision, calibration et état. Aucune compatibilité fabricant n’est inventée.</p>
+    <form id="deviceForm"><div class="device-form">
+      <div class="field"><label for="devType">Type d’appareil</label><select id="devType"></select></div>
+      <div class="field"><label for="devBrand">Marque</label><input id="devBrand" required placeholder="Ex. FLIR"></div>
+      <div class="field"><label for="devModel">Modèle</label><input id="devModel" required placeholder="Ex. E8"></div>
+      <div class="field"><label for="devSerial">N° de série (facultatif)</label><input id="devSerial"></div>
+      <div class="field"><label for="devPrecision">Précision</label><input id="devPrecision" type="number" step="0.001" min="0" placeholder="Ex. 0.1"></div>
+      <div class="field"><label for="devCalDate">Date de calibration</label><input id="devCalDate" type="date"></div>
+      <div class="field"><label for="devCalDue">Échéance calibration</label><input id="devCalDue" type="date"></div>
+      <div class="field"><label for="devState">État</label><select id="devState"><option value="active">Actif</option><option value="retired">Retiré</option></select></div>
+    </div><button class="btn primary small" type="submit">Ajouter l’appareil</button><span class="legend" id="deviceMsg" style="margin-left:10px"></span></form>
+    <div class="table-wrap"><table class="device-table"><thead><tr><th>Appareil</th><th>Type / grandeur</th><th>Précision</th><th>Calibration</th><th>Action</th></tr></thead><tbody id="deviceTableBody"></tbody></table></div>
+  </div>
+  <div class="card"><h2>Acquisitions</h2><p class="sub">La température d’une image thermique n’est acceptée que si une valeur étalonnée est fournie ; une image seule reste une preuve visuelle.</p>
+    <form id="measureForm"><div class="device-form">
+      <div class="field"><label for="acqDevice">Appareil</label><select id="acqDevice"></select></div>
+      <div class="field"><label for="acqValue">Valeur mesurée</label><input id="acqValue" type="number" step="0.001"></div>
+      <div class="field"><label for="acqUnit">Unité</label><input id="acqUnit"></div>
+      <div class="field"><label for="acqProof">Preuve</label><select id="acqProof"><option value="mesuré">Mesuré</option><option value="déclaré">Déclaré</option><option value="image">Preuve visuelle</option><option value="manquant">Manquant</option></select></div>
+      <div class="field"><label for="acqDate">Date</label><input id="acqDate" type="date"></div>
+      <div class="field"><label for="acqAgent">Agent cible</label><select id="acqAgent"><option value="">Attribution automatique</option><option value="geometre">geometre</option><option value="murs">murs</option><option value="toiture">toiture</option><option value="menuiseries">menuiseries</option><option value="plancher">plancher</option><option value="ponts">ponts</option><option value="etancheite">etancheite</option><option value="ventilation">ventilation</option><option value="chauffage">chauffage</option><option value="ecs">ecs</option><option value="eclairage">eclairage</option><option value="enr">enr</option><option value="risques">risques</option><option value="carbone">carbone</option></select></div>
+      <div class="field"><label for="acqImageName">Référence photo</label><input id="acqImageName" placeholder="Nom ou référence de l’image"></div>
+      <div class="field"><label for="acqZones">Zones d’intérêt</label><input id="acqZones" type="number" min="0" max="100" value="0"></div>
+      <div class="field"><label for="acqNote">Note</label><input id="acqNote" placeholder="Contexte, limite, mode opératoire"></div>
+    </div><button class="btn primary small" type="submit">Ajouter la mesure</button><span class="legend" id="measureMsg" style="margin-left:10px"></span></form>
+    <div class="table-wrap"><table class="device-table"><thead><tr><th>Date</th><th>Appareil</th><th>Grandeur</th><th>Valeur</th><th>Preuve</th><th>Action</th></tr></thead><tbody id="measureTableBody"></tbody></table></div>
+  </div>
+  <div class="card"><h2>Import CSV / JSON</h2><p class="sub">En-tête CSV attendu pour les appareils : type,brand,model,serial,precision,calibrationDate,calibrationDue,state. Pour les mesures : deviceId,value,proof,date,agentId,note.</p><div class="device-form"><div class="field"><label for="importEntity">Entité</label><select id="importEntity"><option value="measurements">Mesures</option><option value="devices">Appareils</option></select></div><div class="field"><label for="importText">Contenu</label><textarea id="importText" rows="3" placeholder="Collez un JSON, NDJSON ou CSV"></textarea></div></div><button class="btn primary small" id="importBtn" type="button">Importer</button><span class="legend" id="importMsg" style="margin-left:10px"></span></div>
+  <div class="card"><h2>Métré, géométrie et topographie</h2><p class="sub">Points X,Y,Z ou Est, Nord, Altitude. Choisissez explicitement un système local ou EPSG ; les conversions ne sont pas masquées.</p><div class="device-form"><div class="field"><label for="coordSystem">Système</label><select id="coordSystem"><option value="Local">Système local</option><option value="EPSG:2154">EPSG:2154 (Lambert-93)</option><option value="EPSG:4326">EPSG:4326 (WGS84)</option></select></div><div class="field"><label for="metreHeight">Hauteur volume (m)</label><input id="metreHeight" type="number" step="0.1" value="2.5"></div><div class="field"><label for="metreUncertainty">Incertitude (m)</label><input id="metreUncertainty" type="number" step="0.001" value="0.01"></div></div><div class="device-form"><div class="field"><label for="pointName">Point</label><input id="pointName" placeholder="P1"></div><div class="field"><label for="pointX">X / Est</label><input id="pointX" type="number" step="0.001"></div><div class="field"><label for="pointY">Y / Nord</label><input id="pointY" type="number" step="0.001"></div><div class="field"><label for="pointZ">Z / Altitude</label><input id="pointZ" type="number" step="0.001" value="0"></div></div><button class="btn small" id="addPointBtn" type="button">Ajouter le point</button> <button class="btn primary small" id="calcMetricsBtn" type="button">Calculer</button><span class="legend" id="metreMsg" style="margin-left:10px"></span><div class="grid two" style="margin-top:14px"><div class="table-wrap"><table><thead><tr><th>Point</th><th>X</th><th>Y</th><th>Z</th><th></th></tr></thead><tbody id="pointsBody"></tbody></table></div><svg id="pointsSvg" viewBox="0 0 480 300" role="img" aria-label="Vue SVG des points topographiques"></svg></div><div id="metricsBox" class="metrics-box">Ajoutez des points puis calculez distances, surface et volume.</div></div>
 </section>
 <section class="card" id="registre">
   <div class="section-head"><div><h2>Registre technique - rénovation énergétique et BTP</h2><p class="sub">Appareils de mesure et de chantier, méthodes, logiciels BIM, outils IA et gestes techniques. Chaque fiche indique la famille, la phase, l'usage et l'agent lié ou son statut externe.</p></div><span class="pill good" id="toolCount">Registre</span></div>
@@ -136,7 +170,7 @@ function renderFilters(){
 function renderAgents(){
   if(!state)return; const box=$('agents'); box.innerHTML=''; const shown=state.results.filter(r=>activeGroup==='Tous'||r.group===activeGroup);
   shown.forEach(r=>{const i=AGENTS.findIndex(a=>a.id===r.id)+1; const d=document.createElement('article'); d.className='agent status-'+r.status; d.dataset.id=r.id;
-    d.innerHTML='<div class="top"><span class="num">AGENT '+String(i).padStart(2,'0')+'</span><span>'+esc(r.group)+'</span></div><h3>'+esc(r.name)+'</h3><p class="role">'+esc(r.role)+'</p><div class="metric-a">'+esc(r.metric)+'</div><span class="status '+r.status+'">'+(r.status==='ok'?'Validé':r.status==='warn'?'À vérifier':'Information')+'</span><details><summary>Voir le résultat et la méthode</summary><p>'+esc(r.detail)+'</p><code class="method">Méthode : '+esc(r.method)+'</code></details>'; box.appendChild(d);});
+    d.innerHTML='<div class="top"><span class="num">AGENT '+String(i).padStart(2,'0')+'</span><span>'+esc(r.group)+'</span></div><h3>'+esc(r.name)+'</h3><p class="role">'+esc(r.role)+'</p><div class="metric-a">'+esc(r.metric)+'</div><span class="status '+r.status+'">'+(r.status==='ok'?'Validé':r.status==='warn'?'À vérifier':'Information')+'</span><details><summary>Voir le résultat et la méthode</summary><p>'+esc(r.detail)+'</p><code class="method">Méthode : '+esc(r.method)+'</code>'+(r.usedMeasurements&&r.usedMeasurements.length?'<p><strong>Mesures liées :</strong> '+esc(r.usedMeasurements.map(m=>m.deviceName+' — '+m.type+' : '+(m.value??'image')+' '+m.unit+' ('+m.proof+')').join(' ; '))+'</p>':'<p><strong>Preuve :</strong> '+esc(r.evidence||'manquant')+'</p>')+'</details>'; box.appendChild(d);});
   $('agentCount').textContent=state.results.length+'/25 exécutés'; $('mAgents').textContent=state.results.length+'/25';
 }
 function initToolbox(){
@@ -164,7 +198,7 @@ async function run(){
       const resp=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input})});
       const out=await resp.json(); if(!resp.ok||!out.ok) throw new Error(out.error||'Erreur du backend');
       state={ctx:{need:out.synthese.needKwhAn,heatingCost:out.synthese.heatingCostEurAn,quality:out.synthese.quality,totalGain:out.synthese.totalGainKwhAn,totalCost:out.synthese.totalCostEur},results:out.agents,at:out.at,backend:true,id:out.id};
-    } else { state=runAll(input); state.backend=false; }
+    } else { try{ input.measurements=JSON.parse(localStorage.getItem('pro-bim-measurements')||'[]'); }catch{} state=runAll(input); state.backend=false; }
     $('mNeed').textContent=nf(state.ctx.need)+' kWh/an'; $('mCost').textContent=nf(state.ctx.heatingCost)+' €/an'; $('mQuality').textContent=state.ctx.quality+'/100';
     renderFilters(); renderAgents();
     $('summary').textContent=state.results.find(r=>r.id==='redacteur').detail;
@@ -177,8 +211,9 @@ $('runBtn').onclick=run;
 $('resetBtn').onclick=()=>{fillForm(DEMO_INPUT);run();};
 $('printBtn').onclick=()=>window.print();
 $('exportBtn').onclick=()=>{ if(!state){run();} const blob=new Blob([JSON.stringify({logiciel:'ThermoScanAI PRO BIM',version:'beta-professionnelle',disclaimer:"Estimations indicatives. Ce n'est pas un DPE.",sortie:state},null,2)],{type:'application/json'}); const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='thermoscanai-pro-bim-rapport.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000); };
-document.querySelectorAll('main input, main select').forEach(el=>el.addEventListener('change',()=>{ $('note').textContent='Paramètre modifié — cliquez sur « Lancer les 25 agents » pour recalculer.'; }));
+let _autoRunTimer=null; const _autoRun=()=>{ clearTimeout(_autoRunTimer); _autoRunTimer=setTimeout(()=>{ run(); },250); }; document.querySelectorAll('.form input, .form select, #envTable input').forEach(el=>el.addEventListener('change',_autoRun)); window.addEventListener('axon:devices-changed',_autoRun);
 (async()=>{ try{ const r=await fetch('/api/health',{cache:'no-store'}); const j=await r.json(); if(r.ok&&j.ok&&j.agents===25){ backendReady=true; const pill=$('backendPill'); pill.textContent='Backend connecté'; pill.className='pill good'; } else { const pill=$('backendPill'); pill.textContent='Moteur local'; pill.className='pill'; } }catch(e){ const pill=$('backendPill'); pill.textContent='Moteur local'; pill.className='pill'; } initToolbox(); fillForm(DEMO_INPUT); run(); })();
 </script>
+<script type="module" src="./devices-ui.js"></script>
 </body>
 </html>
