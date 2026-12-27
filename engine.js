@@ -1,6 +1,7 @@
 /* ThermoScanAI PRO BIM — moteur local de 25 agents (bêta professionnelle)
    Modèle déterministe : aucune donnée ne quitte le navigateur. Estimations indicatives.
    Ce n'est ni un DPE ni un audit énergétique réglementaire. */
+import { attachMeasurementEvidence } from './devices.js';
 
 export const DEMO_INPUT = {
   usage: "Maison individuelle", surface: 100, zone: "H2", year: 1985,
@@ -100,5 +101,6 @@ export function runAll(input = DEMO_INPUT) {
   ctx._results = results;
   for (const a of AGENTS) { if (a.id === 'controle') continue; results.push({ id: a.id, name: a.name, group: a.group, role: a.role, ...a.fn(ctx) }); }
   const ctrl=AGENTS.find(a=>a.id==='controle'); results.push({ id: ctrl.id, name: ctrl.name, group: ctrl.group, role: ctrl.role, ...ctrl.fn(ctx) });
-  return { ctx, results, at: new Date().toISOString() };
+  attachMeasurementEvidence(results, input.measurements || []);
+  return { ctx, results, at: new Date().toISOString(), measurementsUsed: results.reduce((n,r)=>n+(r.usedMeasurements?.length||0),0) };
 }
