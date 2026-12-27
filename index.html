@@ -51,7 +51,7 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding:26px 0 38px;colo
   <h1>Analyser le bâtiment,<br>poste par poste.</h1>
   <p>Un cockpit de 25 agents déterministes pour estimer les déperditions, comparer des scénarios de travaux et préparer une synthèse professionnelle. Sans clé API. Avec le backend connecté, les calculs sont traités par l'API du service ; sans backend, le moteur s'exécute dans votre navigateur.</p>
   <div class="pills"><span class="pill good" id="backendPill">Connexion backend…</span><span class="pill">25 agents</span><span class="pill" id="toolPill">Registre technique</span><span class="pill">Calcul local</span><span class="pill">Scénarios chiffrés</span><span class="pill warn">Estimations indicatives — pas un DPE</span></div>
-  <div class="actions"><a class="btn" href="atelier.html" style="text-decoration:none">Atelier Plans, Cartes, Scanner, Topo & Twin</a><button class="btn primary" id="runBtn">Lancer les 25 agents</button><button class="btn" id="resetBtn">Charger l'exemple</button><button class="btn" id="exportBtn">Exporter JSON</button><button class="btn" id="printBtn">Imprimer / PDF</button></div>
+  <div class="actions"><a class="btn" href="atelier.html" style="text-decoration:none">Atelier Plans, Cartes, Scanner, 3D/IFC & Twin</a><button class="btn primary" id="runBtn">Lancer les 25 agents</button><button class="btn" id="resetBtn">Charger l'exemple</button><button class="btn" id="exportBtn">Exporter JSON</button><button class="btn" id="printBtn">Imprimer / PDF</button></div>
   <p class="note" id="note">Exemple préchargé : maison individuelle de 100 m², isolée par hypothèse avec des coefficients U déclaratifs. Modifiez les valeurs puis relancez les agents.</p>
 </section>
 <section class="dashboard" aria-label="Indicateurs">
@@ -89,7 +89,7 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding:26px 0 38px;colo
   </div>
   <p class="legend">DJU indicatifs intégrés : H1 2 600 · H2 2 000 · H3 1 200. Volume estimé avec une hauteur forfaitaire de 2,5 m. Aucun résultat n'est un DPE, un audit réglementaire ou une offre de travaux.</p>
 </section>
-<div class="workspace-tabs" role="tablist" aria-label="Espaces de travail"><button class="workspace-tab active" id="tabCockpit" type="button">Cockpit 25 agents</button><button class="workspace-tab" id="tabDevices" type="button">Appareils & métré</button><a class="workspace-tab" href="atelier.html" style="text-decoration:none">Atelier Plans, Cartes & Twin</a></div>
+<div class="workspace-tabs" role="tablist" aria-label="Espaces de travail"><button class="workspace-tab active" id="tabCockpit" type="button">Cockpit 25 agents</button><button class="workspace-tab" id="tabDevices" type="button">Appareils & métré</button><a class="workspace-tab" href="atelier.html" style="text-decoration:none">Atelier Plans, Cartes, 3D/IFC & Twin</a></div>
 <section id="panelCockpit">
   <div class="section-head"><div><h2>Cockpit des 25 agents</h2><p id="agentsSub">Chaque carte présente la mission, la métrique produite, le calcul et ses limites.</p></div><span class="pill good" id="agentCount">0/25 exécutés</span></div>
   <div id="filters" class="filters"></div>
