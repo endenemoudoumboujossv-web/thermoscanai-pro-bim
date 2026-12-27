@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ThermoScanAI PRO BIM — Pré-audit thermique et 25 agents logiciels</title>
-<meta name="description" content="ThermoScanAI PRO BIM : pré-audit thermique assisté par 25 agents logiciels locaux. Estimations indicatives pour professionnels. Ce n'est pas un DPE.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="description" content="ThermoScanAI PRO BIM : pré-audit thermique assisté par 25 agents logiciels déterministes et un registre technique de 179 outils pour la rénovation énergétique et le BTP. Estimations indicatives pour professionnels. Ce n'est pas un DPE.">
 <meta name="theme-color" content="#0f1a26">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -27,16 +28,28 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding:26px 0 38px;colo
 @media(max-width:900px){.dashboard{grid-template-columns:repeat(2,1fr)}.form{grid-template-columns:repeat(2,1fr)}.agents{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:620px){.hero{padding-top:30px}.dashboard,.form,.agents,.mini{grid-template-columns:1fr}.card{padding:16px}.hdr{height:58px}.brand small{display:none}}
 @media print{body{background:#fff;color:#111}header,.actions,.filters,.note,.btn{display:none!important}.wrap{max-width:none}.card,.agent,.metric,.summary{background:#fff;color:#111;border-color:#bbb;box-shadow:none}.agent{break-inside:avoid}.metric .val,.metric .lab,.agent .role,.agent details p,.agent .method,.muted,.card .sub,.legend{color:#333}a{color:#111}}
+.hero-logo{display:block;width:156px;height:156px;object-fit:cover;border-radius:22px;margin-bottom:18px;border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.toolbar{display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:10px;margin:16px 0 10px}
+.toolbar input,.toolbar select{width:100%;background:#0f1a26;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.tool-card{background:#101d2c;border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:7px}
+.tool-card.integrated{border-color:rgba(52,211,153,.45);box-shadow:inset 0 0 0 1px rgba(52,211,153,.12)}
+.tool-card h3{font-size:16px;margin:0;line-height:1.3}.tool-card p{margin:0;color:var(--muted);font-size:13.5px}.tool-fam{color:#7dd3fc!important;font-size:12px!important;text-transform:uppercase;letter-spacing:.5px}
+.ttop{display:flex;flex-wrap:wrap;gap:6px}.tag{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);background:#152334}.tag.ok{color:#6ee7b7;border-color:rgba(52,211,153,.4)}.tag.warn{color:#fcd34d;border-color:rgba(251,191,36,.4)}
+.tool-link{border-top:1px solid var(--line);padding-top:8px;margin-top:auto;color:#cbd5e1;font-size:12px}
+.reco-box{background:#101d2c;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}.reco-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:10px}.reco-item{display:flex;gap:10px;align-items:flex-start;background:#152334;border-radius:10px;padding:10px}.reco-item .rank{background:rgba(249,115,22,.18);border:1px solid rgba(249,115,22,.4);color:var(--accent2);border-radius:8px;min-width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800}.reco-item strong{display:block;font-size:13.5px}.reco-why{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+@media(max-width:720px){.toolbar{grid-template-columns:1fr 1fr}.hero-logo{width:128px;height:128px}}
 </style>
 </head>
 <body>
 <header><div class="wrap hdr"><div class="brand"><img src="icon-192.png" alt="ThermoScanAI"><div><strong>ThermoScanAI PRO BIM</strong><small>Pré-audit thermique · système multi-agents local</small></div></div><span class="badge">Bêta professionnelle</span></div></header>
 <main class="wrap">
 <section class="hero">
+  <img class="hero-logo" src="logo-officiel.png" alt="Logo officiel ThermoScanAI - pré-audit thermique assisté par IA">
   <span class="kicker">Pré-audit thermique · 25 agents logiciels</span>
   <h1>Analyser le bâtiment,<br>poste par poste.</h1>
-  <p>Un cockpit de 25 agents déterministes pour estimer les déperditions, comparer des scénarios de travaux et préparer une synthèse professionnelle. Tout s'exécute dans votre navigateur, sans clé API et sans envoi de données.</p>
-  <div class="pills"><span class="pill good" id="backendPill">Connexion backend…</span><span class="pill">25 agents</span><span class="pill">Calcul local</span><span class="pill">Scénarios chiffrés</span><span class="pill warn">Estimations indicatives — pas un DPE</span></div>
+  <p>Un cockpit de 25 agents déterministes pour estimer les déperditions, comparer des scénarios de travaux et préparer une synthèse professionnelle. Sans clé API. Avec le backend connecté, les calculs sont traités par l'API du service ; sans backend, le moteur s'exécute dans votre navigateur.</p>
+  <div class="pills"><span class="pill good" id="backendPill">Connexion backend…</span><span class="pill">25 agents</span><span class="pill" id="toolPill">Registre technique</span><span class="pill">Calcul local</span><span class="pill">Scénarios chiffrés</span><span class="pill warn">Estimations indicatives — pas un DPE</span></div>
   <div class="actions"><button class="btn primary" id="runBtn">Lancer les 25 agents</button><button class="btn" id="resetBtn">Charger l'exemple</button><button class="btn" id="exportBtn">Exporter JSON</button><button class="btn" id="printBtn">Imprimer / PDF</button></div>
   <p class="note" id="note">Exemple préchargé : maison individuelle de 100 m², isolée par hypothèse avec des coefficients U déclaratifs. Modifiez les valeurs puis relancez les agents.</p>
 </section>
@@ -80,15 +93,24 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding:26px 0 38px;colo
   <div id="filters" class="filters"></div>
   <div id="agents" class="agents"></div>
 </section>
+<section class="card" id="registre">
+  <div class="section-head"><div><h2>Registre technique - rénovation énergétique et BTP</h2><p class="sub">Appareils de mesure et de chantier, méthodes, logiciels BIM, outils IA et gestes techniques. Chaque fiche indique la famille, la phase, l'usage et l'agent lié ou son statut externe.</p></div><span class="pill good" id="toolCount">Registre</span></div>
+  <div class="reco-box"><h3>Sélection conseillée pour ce bâtiment</h3><p class="sub">Classement déterministe selon l'année, la surface, l'énergie, les postes d'enveloppe et le photovoltaïque saisis. À confirmer par une visite et un technicien compétent.</p><div id="reco" class="reco-list"></div></div>
+  <div class="toolbar"><input id="toolSearch" type="search" placeholder="Rechercher : thermique, humidité, PAC, BIM..." aria-label="Rechercher un outil"><select id="toolFamily" aria-label="Famille d'outils"></select><select id="toolPhase" aria-label="Phase de mission"></select><select id="toolType" aria-label="Type d'outil"></select></div>
+  <div id="toolStats" class="legend">Chargement du registre...</div>
+  <div id="toolList" class="tool-grid"></div>
+  <p class="legend">Transparence : les fiches « Intégré au cockpit » désignent des traitements réellement exécutés par le moteur déterministe. Les appareils sont des moyens de mesure à mobiliser sur site et ne sont pas fournis. Les mentions « IA externe » ne sont pas branchées dans cette version ; aucune donnée n'est envoyée sans consentement.</p>
+</section>
 <section class="report card">
   <h2>Synthèse et contrôle qualité</h2><p class="sub">Texte généré par le Rédacteur à partir des résultats numériques des autres agents.</p>
   <div class="summary" id="summary">Lancez les 25 agents.</div>
   <div class="mini"><div class="card"><h3>Potentiel du scénario</h3><p id="scenarioText">—</p></div><div class="card"><h3>Contrôleur qualité</h3><p id="qcText">—</p></div></div>
 </section>
 </main>
-<footer><div class="wrap">ThermoScanAI PRO BIM — version bêta professionnelle · Setprom / AXON-GNOSE · thermoscanai@gmail.com · 07 53 89 55 77<br>Outil d'aide à la décision. Estimations indicatives hors DPE et hors audit énergétique réglementaire. Aucune donnée n'est envoyée à un serveur.</div></footer>
+<footer><div class="wrap">ThermoScanAI PRO BIM — version bêta professionnelle · Setprom / AXON-GNOSE · thermoscanai@gmail.com · 07 53 89 55 77<br>Outil d'aide à la décision. Estimations indicatives hors DPE et hors audit énergétique réglementaire. Sans backend connecté, le calcul reste dans votre navigateur.</div></footer>
 <script type="module">
 import { DEMO_INPUT, AGENTS, runAll } from './engine.js';
+import { TOOLS, TOOL_FAMILIES, TOOL_PHASES, TOOL_TYPES, TOOL_COUNTS, filterTools, recommendationContext } from './tools.js';
 let state = null;
 let backendReady = false;
 let activeGroup = 'Tous';
@@ -117,9 +139,27 @@ function renderAgents(){
     d.innerHTML='<div class="top"><span class="num">AGENT '+String(i).padStart(2,'0')+'</span><span>'+esc(r.group)+'</span></div><h3>'+esc(r.name)+'</h3><p class="role">'+esc(r.role)+'</p><div class="metric-a">'+esc(r.metric)+'</div><span class="status '+r.status+'">'+(r.status==='ok'?'Validé':r.status==='warn'?'À vérifier':'Information')+'</span><details><summary>Voir le résultat et la méthode</summary><p>'+esc(r.detail)+'</p><code class="method">Méthode : '+esc(r.method)+'</code></details>'; box.appendChild(d);});
   $('agentCount').textContent=state.results.length+'/25 exécutés'; $('mAgents').textContent=state.results.length+'/25';
 }
+function initToolbox(){
+  const fill=(id,label,arr)=>{ const el=$(id); el.innerHTML='<option value="">'+esc(label)+'</option>'+arr.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join(''); };
+  fill('toolFamily','Toutes les familles',TOOL_FAMILIES); fill('toolPhase','Toutes les phases',TOOL_PHASES); fill('toolType','Tous les types',TOOL_TYPES);
+  ['toolSearch','toolFamily','toolPhase','toolType'].forEach(id=>$(id).addEventListener(id==='toolSearch'?'input':'change',renderTools));
+  $('toolCount').textContent=TOOL_COUNTS.total+' outils';
+  $('toolPill').textContent=TOOL_COUNTS.total+' outils référencés';
+  renderTools();
+}
+function renderTools(){
+  const list=filterTools({q:$('toolSearch').value,family:$('toolFamily').value,phase:$('toolPhase').value,type:$('toolType').value});
+  $('toolStats').textContent=list.length+' outil(s) affiché(s) sur '+TOOL_COUNTS.total+' · '+TOOL_COUNTS.families+' familles · '+TOOL_COUNTS.integrated+' modules intégrés au cockpit · '+TOOL_COUNTS.externalAI+' IA externes référencées mais non branchées.';
+  if(!list.length){ $('toolList').innerHTML='<p class="legend">Aucun outil ne correspond à ces filtres.</p>'; return; }
+  $('toolList').innerHTML=list.map(t=>{ const a=AGENTS.find(x=>x.id===t.agent); const badge=t.integrated?'<span class="tag ok">Intégré au cockpit</span>':t.type==='IA externe'?'<span class="tag warn">IA externe - non branchée</span>':'<span class="tag">'+esc(t.type)+'</span>'; return '<article class="tool-card'+(t.integrated?' integrated':'')+'"><div class="ttop">'+badge+'<span class="tag">'+esc(t.phase)+'</span></div><h3>'+esc(t.name)+'</h3><p class="tool-fam">'+esc(t.family)+'</p><p>'+esc(t.usage)+'</p><div class="tool-link">'+(a?'Agent lié : '+esc(a.name):'Sans traitement automatique dans le cockpit actuel')+'</div></article>'; }).join('');
+}
+function renderRecommended(input){
+  const rec=recommendationContext(input,10);
+  $('reco').innerHTML=rec.map(x=>'<div class="reco-item"><span class="rank">'+x.priority+'</span><div><strong>'+esc(x.name)+'</strong><span class="reco-why">'+esc(x.reason)+'</span></div></div>').join('');
+}
 async function run(){
   try{
-    const input=readInput();
+    const input=readInput(); renderRecommended(input);
     if(backendReady){
       const resp=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input})});
       const out=await resp.json(); if(!resp.ok||!out.ok) throw new Error(out.error||'Erreur du backend');
@@ -138,7 +178,7 @@ $('resetBtn').onclick=()=>{fillForm(DEMO_INPUT);run();};
 $('printBtn').onclick=()=>window.print();
 $('exportBtn').onclick=()=>{ if(!state){run();} const blob=new Blob([JSON.stringify({logiciel:'ThermoScanAI PRO BIM',version:'beta-professionnelle',disclaimer:"Estimations indicatives. Ce n'est pas un DPE.",sortie:state},null,2)],{type:'application/json'}); const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='thermoscanai-pro-bim-rapport.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000); };
 document.querySelectorAll('main input, main select').forEach(el=>el.addEventListener('change',()=>{ $('note').textContent='Paramètre modifié — cliquez sur « Lancer les 25 agents » pour recalculer.'; }));
-(async()=>{ try{ const r=await fetch('/api/health',{cache:'no-store'}); const j=await r.json(); if(r.ok&&j.ok&&j.agents===25){ backendReady=true; const pill=$('backendPill'); pill.textContent='Backend connecté'; pill.className='pill good'; } else { const pill=$('backendPill'); pill.textContent='Moteur local'; pill.className='pill'; } }catch(e){ const pill=$('backendPill'); pill.textContent='Moteur local'; pill.className='pill'; } fillForm(DEMO_INPUT); run(); })();
+(async()=>{ try{ const r=await fetch('/api/health',{cache:'no-store'}); const j=await r.json(); if(r.ok&&j.ok&&j.agents===25){ backendReady=true; const pill=$('backendPill'); pill.textContent='Backend connecté'; pill.className='pill good'; } else { const pill=$('backendPill'); pill.textContent='Moteur local'; pill.className='pill'; } }catch(e){ const pill=$('backendPill'); pill.textContent='Moteur local'; pill.className='pill'; } initToolbox(); fillForm(DEMO_INPUT); run(); })();
 </script>
 </body>
 </html>
