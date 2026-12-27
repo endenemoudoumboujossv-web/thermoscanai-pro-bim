@@ -146,8 +146,8 @@ function disposeObject(obj){
   obj.traverse(function(o){
     if(o.geometry) o.geometry.dispose();
     if(o.material){
-      const mats = Array.isArray(o.material) ? o.material : [o.material];
-      mats.forEach(function(m){ m.dispose(); });
+      const list = Array.isArray(o.material) ? o.material : [o.material];
+      list.forEach(function(m){ if(Object.values(mats).indexOf(m) === -1) m.dispose(); });
     }
   });
 }
