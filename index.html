@@ -288,26 +288,44 @@ var fab=document.getElementById('twpb-fab'),panel=document.getElementById('twpb-
 if(!fab||!panel||!msgsEl||!input)return;
 var hist=[];
 var QUICK=['Tarifs','25 agents','Appareils','Réseaux sociaux','Ressources ThermoScanAI','Est-ce un DPE ?'];
-var WELCOME="Bonjour, je suis Twin, l'assistant local intégré à ThermoScanAI PRO BIM. Je réponds à partir des informations de cette page : 25 agents, registre de 179 outils, appareils de mesure, offres et ressources. Le pré-audit thermique est indicatif : ce n'est pas un DPE.";
+var WELCOME="Bonjour, je suis Twin, l'assistant local intégré à ThermoScanAI PRO BIM. Posez votre question avec vos mots : je cherche la rubrique qui y répond (tarifs, agents, outils, appareils, délais, langues, réseaux, ressources, contact). Un pré-audit thermique n'est pas un DPE.";
+var KB=[
+ {id:'dpe',k:{'dpe':6,'diagnostic':6,'audit reglementaire':7,'audit energetique':6,'reglementaire':3,'conformite':4,'officiel':2},a:"Non : ici c'est un pré-audit thermique indicatif, pas un diagnostic. Ce n'est ni un DPE, ni un audit énergétique réglementaire. Pour un DPE officiel opposable, il faut un diagnostiqueur certifié."},
+ {id:'tarifs',k:{'tarif':6,'prix':6,'coute':5,'cout':5,'euro':5,'€':5,'devis':5,'formule':4,'offre':3,'abonnement':4,'gratuit':4,'budget':3},a:"Formules publiques ThermoScanAI : Essentiel 199 €, Complet 349 €, Premium 599 €, en paiement unique. Pour une mission PRO BIM (bureau d'études, architecte, entreprise), l'offre est sur devis : écrivez à thermoscanai@gmail.com."},
+ {id:'agents',k:{'agent':6,'agents':6,'25':4,'equipe':4,'groupe':4,'logiciel':3,'logiciels':3},a:"25 agents logiciels déterministes, répartis en 5 groupes, calculent à partir des données du bâtiment que vous saisissez dans le cockpit. Ils ne remplacent ni une visite sur site ni la signature d'un professionnel."},
+ {id:'outils',k:{'outil':6,'outils':6,'179':5,'famille':4,'registre':4,'catalogue':3},a:"179 outils répartis en 11 familles, consultables dans l'onglet Outils et filtrables par famille, phase et type."},
+ {id:'appareils',k:{'appareil':6,'appareils':6,'camera':5,'cameras':5,'infrarouge':4,'telmetre':5,'station':4,'scanner':5,'drone':5,'metre':4,'mesure':3,'thermometre':5},a:"25 types d'appareils référencés : caméras thermiques, thermomètres infrarouges, télémètres laser, stations totales, scanners 3D, drones, outils de métré. Ce sont des moyens de mesure à mobiliser sur site : ils ne sont pas fournis."},
+ {id:'delai',k:{'delai':6,'delais':6,'temps':3,'rapide':3,'48':5,'duree':4,'quand':2},a:"Délai du rapport : 48 heures ouvrées après paiement et réception des informations complètes."},
+ {id:'paiement',k:{'paiement':5,'payer':5,'carte':4,'stripe':5,'rembours':4,'facture':3,'virement':3},a:"Le paiement se fait par lien Stripe officiel envoyé après accord. Aucune carte n'est demandée par message. Remboursement possible avant livraison selon les CGV."},
+ {id:'securite',k:{'securite':4,'donnee':4,'donnees':4,'rgpd':5,'confidentiel':4,'prive':2,'stocke':3},a:"Les données servent uniquement au pré-audit. Ne m'envoyez pas de pièces sensibles dans ce chat : il fonctionne en local dans votre navigateur et n'est relié à aucun serveur."},
+ {id:'backend',k:{'backend':5,'serveur':5,'server':4,'test':3,'62':4,'node':4,'local':2},a:"Le backend Node (server.mjs) tourne en local et a passé 62 tests sur 62. En ligne, la page GitHub Pages est statique : elle recalcule le même moteur dans le navigateur."},
+ {id:'langues',k:{'langue':6,'langues':6,'language':5,'traduction':5,'i18n':5,'29':4},a:"Le sélecteur de 29 langues se trouve sur ThermoScanAI : endenemoudoumboujossv-web.github.io/thermoscanai/i18n.html. PRO BIM n'a pas encore ce sélecteur."},
+ {id:'reseaux',k:{'reseau':5,'reseaux':5,'facebook':5,'instagram':5,'linkedin':5,'tiktok':5,'youtube':5,'whatsapp':5,'muse':5,'twitter':5,'social':4,'suivre':3},a:"Réseaux officiels : WhatsApp wa.me/33753895577 · Muse muse.ai · Facebook facebook.com/vances007 · YouTube @SetpromCry6XGRIDSCX · Instagram @venceslasdavidendene · X @JossVenceslas · TikTok @vances007yahoo.fr · LinkedIn /in/venceslas-david-endene-joss-1561a7319. Tous sont cliquables dans le bloc « Réseaux sociaux et ressources ThermoScanAI », en bas de page."},
+ {id:'ressources',k:{'ressource':5,'ressources':5,'lien':4,'liens':4,'atelier':5,'bim3d':5,'vitrine':5,'crm':5,'autre':2,'autres':2,'site':3,'adresse':3},a:"Autres adresses : accueil /thermoscanai/ · 29 langues /thermoscanai/i18n.html · vitrine /thermoscanai-vitrine/ · atelier /thermoscanai-pro-bim/atelier.html · maquette 3D/IFC /thermoscanai-pro-bim/bim3d.html · CRM thermoscanai-crm.netlify.app. La section « Réseaux sociaux et ressources ThermoScanAI », en bas de page, les ouvre."},
+ {id:'contact',k:{'contact':6,'mail':5,'email':5,'telephone':5,'numero':5,'appeler':5,'joindre':5,'ecrire':4},a:"Contact : thermoscanai@gmail.com · 07 53 89 55 77 (WhatsApp : wa.me/33753895577)."},
+ {id:'qui',k:{'twin':4,'assistant':4,'qui es':7,'tu es qui':7,'avatar':3,'humain':3},a:"Je suis Twin, l'assistant numérique de David Endene (SETPROM / AXON-GNOSE), intégré à cette page. Je suis une IA, pas un humain, et je réponds en local à partir du contenu de la page."}
+];
+var STOP=['les','des','pour','avec','dans','vous','votre','est','une','que','qui','quoi','comment','combien','sur','par','pas','plus','sont','mais','cette','leur','nous','moi','mes','mon','ton','tes','son','ses','the','and','for','what','how','aux','elle','ils','elles','ont','fait','faire','peut','peux','puis','avez','avoir','ete','etre','tout','tous','toute','toutes','aussi','donc','alors','merci','bonjour','salut','bonsoir','hello','coucou','stp','svp'];
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function paint(){msgsEl.innerHTML=hist.map(function(m){return '<div class="twpb-m '+m.role+'">'+esc(m.text)+'</div>';}).join('');msgsEl.scrollTop=msgsEl.scrollHeight;}
 function add(role,text){hist.push({role:role,text:text});paint();}
-function answerFor(q){
- q=norm(q);
- if(/^(bonjour|salut|bonsoir|hello|hi|coucou)\b/.test(q))return "Bonjour. Posez votre question : tarifs, 25 agents, appareils, réseau, ressources ou contact.";
- if(/dpe|diagnostic|audit reglementaire|audit energetique/.test(q))return "Non. ThermoScanAI PRO BIM produit un pré-audit thermique indicatif. Ce n'est ni un diagnostic, ni un DPE, ni un audit energetique reglementaire. Pour un DPE officiel, adressez-vous a un diagnostiqueur certifie.";
- if(/tarif|prix|combien|cout|payer|euro|€|devis/.test(q))return "Formules publiques ThermoScanAI : Essentiel 199 €, Complet 349 €, Premium 599 €. PRO BIM s'adresse aux bureaux d'etudes, architectes et entreprises : offre sur devis a thermoscanai@gmail.com.";
- if(/agent|25|equipe|groupe/.test(q))return "25 agents logiciels deterministes, repartis en 5 groupes, calculent a partir des donnees du batiment que vous saisissez dans le cockpit.";
- if(/outil|179|famille|registre/.test(q))return "179 outils dans 11 familles : registre technique consultable dans l'onglet Outils, filtrable par famille, phase et type.";
- if(/appareil|camera|thermique|infrarouge|telmetre|station|scanner|drone|metre/.test(q))return "25 types d'appareils references : cameras thermiques, thermometres infrarouges, telmetres laser, stations totales, scanners 3D, drones, outils de metre. Ce sont des moyens de mesure a mobiliser sur site : ils ne sont pas fournis.";
- if(/backend|serveur|server|test|62/.test(q))return "Le backend Node (server.mjs) tourne en local ; 62 tests sur 62 reussis. En ligne, la page bascule sur le meme moteur en calcul local dans le navigateur.";
- if(/langue|language|traduction|i18n/.test(q))return "Le selecteur de 29 langues se trouve sur ThermoScanAI : endenemoudoumboujossv-web.github.io/thermoscanai/i18n.html. PRO BIM n'a pas encore ce selecteur.";
- if(/reseau|social|facebook|instagram|linkedin|tiktok|youtube|whatsapp|muse|x\.com|twitter|@/.test(q))return "Reseaux officiels : WhatsApp wa.me/33753895577 · Muse muse.ai · Facebook facebook.com/vances007 · YouTube @SetpromCry6XGRIDSCX · Instagram @venceslasdavidendene · X @JossVenceslas · TikTok @vances007yahoo.fr · LinkedIn /in/venceslas-david-endene-joss-1561a7319. Tous les liens sont dans le bloc « Reseaux sociaux et ressources ThermoScanAI » en bas de cette page.";
- if(/ressource|lien|site|autre|atelier|bim3d|vitrine|crm|adresse/.test(q))return "Autres adresses ThermoScanAI : accueil github.io/thermoscanai/ · 29 langues /thermoscanai/i18n.html · vitrine /thermoscanai-vitrine/ · atelier /thermoscanai-pro-bim/atelier.html · maquette 3D/IFC /thermoscanai-pro-bim/bim3d.html · CRM thermoscanai-crm.netlify.app. La section « Reseaux sociaux et ressources ThermoScanAI » en bas de page les ouvre.";
- if(/contact|mail|e-mail|email|telephone|numero|appeler/.test(q))return "Contact : thermoscanai@gmail.com · 07 53 89 55 77. Ou WhatsApp : wa.me/33753895577.";
- if(/qui es|tu es qui|twin|assistant/.test(q))return "Je suis Twin, l'assistant numerique de David Endene (SETPROM / AXON-GNOSE), integre a cette page en mode local.";
- return "Je reponds localement, a partir des informations de cette page. Essayez : tarifs, 25 agents, appareils, reseaux sociaux, ressources, contact.";
+function hashCode(s){var h=0;for(var i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0;}return Math.abs(h);}
+var FB=["Je n'ai pas de fiche qui réponde à « {q} » dans cette page. Je suis un assistant local : je couvre les tarifs, les 25 agents, les 179 outils, les appareils, les délais, le paiement, les langues, les réseaux, les ressources et le contact. Pour le reste, écrivez à thermoscanai@gmail.com.","Votre question « {q} » sort de ce que cette page documente. Je ne veux pas vous répondre à côté : posez-la par mail à thermoscanai@gmail.com, ou essayez un mot-clé comme tarifs, appareils, délais, réseaux.","« {q} » : je n'ai pas d'information vérifiée là-dessus dans cette page, donc je ne donne pas de réponse au hasard. Les sujets couverts sont listés dans le bloc « Réseaux sociaux et ressources ThermoScanAI », ou par mail à thermoscanai@gmail.com."];
+function shortQ(raw){var w=String(raw||'').replace(/[?!.,;:()"«»]/g,' ').trim().split(/\s+/).filter(function(x){return x.length>1;});return w.slice(0,9).join(' ').slice(0,90);}
+function answerFor(raw){
+ var q=norm(raw);
+ if(!q.trim())return "Écrivez votre question, je la lis.";
+ var best=null,second=null;
+ for(var i=0;i<KB.length;i++){var e=KB[i],s=0;for(var k in e.k){if(q.indexOf(k)>=0)s+=e.k[k];}
+   if(!best||s>best.s){second=best;best={e:e,s:s};}else if(!second||s>second.s){second={e:e,s:s};}}
+ if(best&&best.s>=4){
+   var out=best.e.a;
+   if(second&&second.s>=4&&second.e.id!==best.e.id&&second.s>=best.s*0.6){out+='\n\n'+second.e.a;}
+   return out;
+ }
+ if(/^(bonjour|salut|bonsoir|hello|hi|coucou|salam|bjr|slt)\b/.test(q))return "Bonjour. Dites-moi ce que vous cherchez : tarifs, 25 agents, appareils, délais, langues, réseaux ou ressources.";
+ return FB[hashCode(q)%FB.length].replace('{q}',shortQ(raw));
 }
 function ask(t){t=String(t||'').trim();if(!t)return;add('user',t);setTimeout(function(){add('ai',answerFor(t));},200);}
 function open(){panel.classList.add('open');fab.setAttribute('aria-expanded','true');if(!hist.length)add('ai',WELCOME);setTimeout(function(){try{input.focus();}catch(e){}},80);}
@@ -317,9 +335,9 @@ if(xBtn)xBtn.addEventListener('click',close);
 sendBtn.addEventListener('click',function(){ask(input.value);input.value='';});
 input.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(input.value);input.value='';}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&panel.classList.contains('open'))close();});
-quickEl.innerHTML=QUICK.map(function(q){return '<button type="button" class="twpb-chip">'+esc(q)+'</button>';}).join('');
+quickEl.innerHTML=QUICK.map(function(x){return '<button type="button" class="twpb-chip">'+esc(x)+'</button>';}).join('');
 quickEl.querySelectorAll('.twpb-chip').forEach(function(b){b.addEventListener('click',function(){ask(b.textContent);});});
-window.TwinChat={open:open,close:close,ask:ask,version:3};
+window.TwinChat={open:open,close:close,ask:ask,answerFor:answerFor,version:4};
 })();
 </script>
 </body>
