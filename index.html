@@ -135,6 +135,32 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding:26px 0 38px;colo
   <div id="toolList" class="tool-grid"></div>
   <p class="legend">Transparence : les fiches « Intégré au cockpit » désignent des traitements réellement exécutés par le moteur déterministe. Les appareils sont des moyens de mesure à mobiliser sur site et ne sont pas fournis. Les mentions « IA externe » ne sont pas branchées dans cette version ; aucune donnée n'est envoyée sans consentement.</p>
 </section>
+<section class="card" id="corps-etat">
+  <div class="section-head"><div><h2>Corps d'état — ce que le pré-audit thermique évalue</h2><p class="sub">20 postes de la rénovation énergétique et du BTP, reliés à l'agent qui produit le chiffre. Estimations indicatives : elles ne remplacent ni un devis d'artisan, ni un avis technique.</p></div><span class="pill good">20 postes</span></div>
+  <div class="table-wrap"><table id="corpsTable"><thead><tr><th>Corps d'état</th><th>Ce que le pré-audit estime</th><th>Agent lié</th></tr></thead><tbody>
+<tr><td><strong>Maçonnerie · murs</strong></td><td>Déperditions des murs : surface, coefficient U et besoin de chauffage.</td><td>Analyste murs</td></tr>
+<tr><td><strong>Isolation des murs</strong></td><td>Effet d'un U visé sur le besoin annuel de chauffage.</td><td>Analyste murs</td></tr>
+<tr><td><strong>Charpente · toiture</strong></td><td>Pertes par la toiture : surface et coefficient U.</td><td>Analyste toiture</td></tr>
+<tr><td><strong>Couverture · étanchéité</strong></td><td>Points singuliers de l'enveloppe et risques d'infiltration.</td><td>Analyste toiture</td></tr>
+<tr><td><strong>Isolation des combles</strong></td><td>Gain d'un U visé en toiture, chiffré dans le scénario.</td><td>Analyste toiture</td></tr>
+<tr><td><strong>Menuiseries extérieures</strong></td><td>Pertes des fenêtres et portes : surface et Uw.</td><td>Analyste menuiseries</td></tr>
+<tr><td><strong>Vitrerie</strong></td><td>Vitrages, surfaces et facteur solaire.</td><td>Analyste menuiseries</td></tr>
+<tr><td><strong>Plancher bas</strong></td><td>Pertes par le plancher sur terre-plein, cave ou vide sanitaire.</td><td>Analyste plancher bas</td></tr>
+<tr><td><strong>Ponts thermiques</strong></td><td>Pertes linéiques aux jonctions : longueur × coefficient Psi.</td><td>Analyste ponts thermiques</td></tr>
+<tr><td><strong>Étanchéité à l'air</strong></td><td>Renouvellement d'air et besoin de test d'étanchéité.</td><td>Analyste étanchéité à l'air</td></tr>
+<tr><td><strong>Ventilation</strong></td><td>Débits, taux de renouvellement et rendement de récupération.</td><td>Analyste ventilation</td></tr>
+<tr><td><strong>Chauffage · plomberie</strong></td><td>Besoin de chauffage, énergie achetée et dépense annuelle.</td><td>Analyste chauffage</td></tr>
+<tr><td><strong>Émetteurs · régulation</strong></td><td>Rendement ou COP, température de départ, courbe de chauffe.</td><td>Analyste chauffage</td></tr>
+<tr><td><strong>Eau chaude sanitaire</strong></td><td>Besoin de chaleur pour l'eau chaude sanitaire.</td><td>Analyste eau chaude sanitaire</td></tr>
+<tr><td><strong>Calorifugeage</strong></td><td>Pertes de distribution et isolation des réseaux.</td><td>Analyste eau chaude sanitaire</td></tr>
+<tr><td><strong>Électricité · éclairage</strong></td><td>Consommation d'éclairage : densité de puissance et durée d'usage.</td><td>Analyste éclairage</td></tr>
+<tr><td><strong>Photovoltaïque</strong></td><td>Potentiel brut, sans contrainte de toiture ni raccordement.</td><td>Analyste énergies renouvelables</td></tr>
+<tr><td><strong>Solaire thermique</strong></td><td>Appoint de chaleur pour l'eau chaude sanitaire.</td><td>Analyste eau chaude sanitaire</td></tr>
+<tr><td><strong>Régulation · GTB</strong></td><td>Pilotage, programmation et scénarios d'automatisation.</td><td>Analyste éclairage</td></tr>
+<tr><td><strong>Tous corps d'état — aides et scénarios</strong></td><td>Coûts, aides à instruire, carbone et classement coût par kWh évité.</td><td>Analyste coûts et scénarios · Analyste aides et financement</td></tr>
+  </tbody></table></div>
+  <p class="legend">Le pré-audit est un calcul déterministe à partir de vos données ; il ne pose aucun diagnostic réglementaire (ni DPE ni audit). La caméra de l'appareil sert de preuve visuelle, sans mesure de température.</p>
+</section>
 <section class="report card">
   <h2>Synthèse et contrôle qualité</h2><p class="sub">Texte généré par le Rédacteur à partir des résultats numériques des autres agents.</p>
   <div class="summary" id="summary">Lancez les 25 agents.</div>
@@ -317,6 +343,9 @@ var KB=[
  {id:'compte',k:{'compte':5,'inscription':6,'inscrire':6,'connexion':5,'connecter':5,'login':5,'mot de passe':6,'identifiant':5},a:"Cette page ne crée pas de compte : le calcul reste dans votre navigateur et rien n'est envoyé à un serveur. Ne donnez jamais de mot de passe dans ce chat."},
  {id:'modele',k:{'intelligence':3,'chatgpt':5,'gpt':5,'gemini':5,'claude':5,'modele':3,'llm':6},a:"Je suis un assistant local à règles : je réponds à partir du contenu de cette page, sans serveur ni modèle externe connecté. Je ne suis pas ChatGPT ni une IA générative en ligne."},
  {id:'politesse',k:{'merci':7,'thanks':7,'au revoir':8,'bonne journee':7,'a bientot':7,'bye':5},a:"Avec plaisir. Si vous voulez avancer : dites « pré-audit », « tarifs », « appareils » ou « délai »."}
+ ,{id:'corps',k:{"corps d'etat":10,"corps d etat":10,"corps detat":10,"corps de metier":9,"corps etat":8,"corps":5,"corps de metiers":9},a:"Le pré-audit couvre les corps d'état qui touchent l'enveloppe et les systèmes : maçonnerie et isolation des murs, charpente-couverture et isolation des combles, menuiseries et vitrerie, plancher bas, ponts thermiques, étanchéité à l'air, ventilation, chauffage et régulation, eau chaude sanitaire et calorifugeage, électricité et éclairage, photovoltaïque et solaire thermique. Chaque poste est relié à un agent (Analyste toiture, Analyste menuiseries...). Voir la section « Corps d'état » de cette page."}
+ ,{id:'scan',k:{'scanner':8,'scan':6,'numeriser':6,'numerisation':6,'photo':5,'prendre une photo':9,'camera':6,'webcam':7},a:"Deux fonctions distinctes : le scanner caméra est dans l'atelier (atelier.html, onglet Scanner camera) : il cadre une photo, l'enregistre et peut être téléchargé — sans mesure de température. Sur cette page, bouton Twin puis Appareils & métré : « Prendre une photo » ou « Photo existante » ajoutent une preuve visuelle à la fiche de mesure ; aucune image n'est envoyée à un serveur."}
+
 ];
 var STOP=['les','des','pour','avec','dans','vous','votre','est','une','que','qui','quoi','comment','combien','sur','par','pas','plus','sont','mais','cette','leur','nous','moi','mes','mon','ton','tes','son','ses','the','and','for','what','how','aux','elle','ils','elles','ont','fait','faire','peut','peux','puis','avez','avoir','ete','etre','tout','tous','toute','toutes','aussi','donc','alors','merci','bonjour','salut','bonsoir','hello','coucou','stp','svp'];
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
