@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThermoScanAI · 3D 4D 5D — maquette, planning, budget</title>
+<style>
+:root{--bg:#07111f;--panel:#0d1b2f;--card:#10233b;--line:#25415f;--text:#eaf2fb;--muted:#94a9c1;--accent:#39c6a3;--accent2:#7cc4ff;--warn:#ffcb66;--danger:#ff7b7b}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding-bottom:60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;background:#081426;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1000}
+header strong{font-size:17px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--accent);color:#05201a;font-weight:800;font-size:12px;margin-left:6px}
+nav a{color:var(--accent2);margin-left:12px;font-size:13px;text-decoration:none}
+main{max-width:1100px;margin:0 auto;padding:14px}
+h2{font-size:18px;margin:26px 0 6px}
+p{margin:6px 0}
+.muted{color:var(--muted);font-size:13px}
+.warn{border:1px solid var(--warn);background:rgba(255,203,102,.08);padding:8px 12px;border-radius:8px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:middle}
+th{color:var(--muted);font-weight:600;font-size:12px}
+input,select,button{font:inherit}
+input,select{background:#0b1a2c;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:3px 6px}
+input.nm{width:100%;min-width:170px}
+input.num{width:92px;text-align:right}
+select.un{width:82px}
+input.pd{width:70px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+button{background:var(--accent);border:none;border-radius:8px;padding:6px 12px;color:#05201a;font-weight:700;cursor:pointer}
+button.sec{background:#1b3552;color:var(--text)}
+.kpi{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:150px}
+.kpi b{display:block;font-size:20px}
+#gantt{border:1px solid var(--line);border-radius:10px;padding:8px}
+.grow{display:flex;align-items:center;gap:8px;margin:4px 0}
+.glabel{width:250px;font-size:12px;color:var(--muted);flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gtrack{position:relative;flex:1;height:16px;background:#0b1a2c;border-radius:4px}
+.gbar{position:absolute;top:0;height:16px;border-radius:4px;background:linear-gradient(90deg,#39c6a3,#7cc4ff);font-size:10px;color:#04202a;padding:1px 3px;overflow:hidden;white-space:nowrap}
+.grid2{display:flex;gap:14px;flex-wrap:wrap}
+.grid2 label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:3px}
+@media print{header,.bar,.warn{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><strong>ThermoScanAI</strong><span class="badge">3D · 4D · 5D</span></div>
+  <nav>
+    <a href="./index.html">PRO BIM</a>
+    <a href="./atelier.html">Atelier</a>
+    <a href="./bim3d.html">Maquette 3D</a>
+    <a href="https://endenemoudoumboujossv-web.github.io/thermoscanai/">Vitrine</a>
+  </nav>
+</header>
+<main>
+<p class="warn">Pré-audit thermique assisté par IA — ce n'est pas un DPE réglementaire. Les quantités et prix ci-dessous sont un EXEMPLE pédagogique, pas un devis : remplace chaque valeur par ton métré et tes prix fournisseurs.</p>
+
+<h2>1 · Métrés et ouvrages</h2>
+<div class="grid2">
+  <label>Surface climatisée (m²)<input id="surf" type="number" value="120" step="any"></label>
+  <label>Date de début<input id="start" type="date" value="2027-01-05"></label>
+  <label>Aléas / imprévus (%)<input id="alea" type="number" value="10" step="any"></label>
+  <label>Échelle 3D<input id="sc" type="number" value="100" title="1:100"></label>
+</div>
+<div class="bar">
+  <button onclick="addRow()">+ Ajouter un ouvrage</button>
+  <button class="sec" onclick="reset()">Recharger l'exemple</button>
+  <button class="sec" onclick="exportCSV()">Exporter CSV</button>
+  <button class="sec" onclick="window.print()">Imprimer / PDF</button>
+</div>
+<table id="tbl">
+<thead><tr>
+<th>#</th><th>Ouvrage</th><th>Unité</th><th>Qté</th><th>Prix unitaire FCFA</th><th>Jours</th><th>Prédécesseur(s)</th><th>Début</th><th>Fin</th><th>Montant FCFA</th>
+</tr></thead>
+<tbody></tbody>
+</table>
+<p class="muted">Prédécesseurs : numéros de ligne séparés par une virgule (ex. 5,6,7). Un cycle (A attend B qui attend A) est signalé.</p>
+
+<h2>2 · 4D — planning</h2>
+<p id="duree" class="muted"></p>
+<div id="gantt"></div>
+
+<h2>3 · 5D — budget</h2>
+<div class="kpi">
+  <div>Total travaux<b id="k1">—</b>FCFA</div>
+  <div>Avec aléas<b id="k2">—</b>FCFA</div>
+  <div>Équivalent<b id="k3">—</b>€ (1 € = 655,957)</div>
+  <div>Coût au m²<b id="k4">—</b>FCFA / m²</div>
+</div>
+<p class="muted">Somme des quantités × prix unitaires saisis. Aucune valeur n'est un devis ni une garantie de prix.</p>
+
+<h2>4 · 3D — maquette imprimable (STL)</h2>
+<p class="muted">Maison simplifiée à imprimer : l'épaisseur de chaque paroi = 2 mm + niveau de déperdition déclaré (0 à 5). Plus c'est épais, plus la déperdition est forte. Maquette pédagogique, pas une simulation.</p>
+<div class="grid2">
+  <label>Longueur (m)<input id="sl" type="number" value="12" step="any"></label>
+  <label>Largeur (m)<input id="sw" type="number" value="8" step="any"></label>
+  <label>Hauteur (m)<input id="sh" type="number" value="3" step="any"></label>
+  <label>Hauteur toit (m)<input id="sr" type="number" value="1.5" step="any"></label>
+  <label>Échelle 1:<input id="sscale" type="number" value="100"></label>
+  <label>Sud<input id="ls" type="number" min="0" max="5" value="3"></label>
+  <label>Nord<input id="ln" type="number" min="0" max="5" value="2"></label>
+  <label>Est<input id="le" type="number" min="0" max="5" value="4"></label>
+  <label>Ouest<input id="lo" type="number" min="0" max="5" value="2"></label>
+  <label>Toiture<input id="lr" type="number" min="0" max="5" value="3"></label>
+</div>
+<div class="bar">
+  <button onclick="genSTL()">Générer et télécharger le STL</button>
+  <span id="stlinfo" class="muted"></span>
+</div>
+
+</main>
+<script>
+var EX=[{n:'Installation de chantier, échafaudage',u:'forfait',q:1,p:150000,d:2,pd:''},
+{n:'Toiture — isolation',u:'m²',q:120,p:6500,d:4,pd:'1'},
+{n:'Ventilation / étanchéité à l’air',u:'forfait',q:1,p:180000,d:3,pd:'2'},
+{n:'Murs — isolation intérieure',u:'m²',q:90,p:4500,d:5,pd:'2'},
+{n:'Ouvrants — vitrage / menuiseries',u:'u',q:8,p:85000,d:3,pd:'4'},
+{n:'Climatisation — entretien, réglage',u:'u',q:3,p:45000,d:2,pd:'3'},
+{n:'Chauffe-eau solaire',u:'u',q:1,p:450000,d:2,pd:'2'},
+{n:'Contrôle final + rapport',u:'forfait',q:1,p:60000,d:1,pd:'5,6,7'}];
+var tbody=document.querySelector('#tbl tbody');
+var UNITS=['m²','ml','u','forfait'];
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function rowHTML(i,t){
+  var uo='';
+  for(var j=0;j<UNITS.length;j++){uo+='<option'+(UNITS[j]===t.u?' selected':'')+'>'+UNITS[j]+'</option>';}
+  return '<tr><td class="num">'+(i+1)+'</td>'+
+   '<td><input class="nm" value="'+esc(t.n)+'"></td>'+
+   '<td><select class="un">'+uo+'</select></td>'+
+   '<td><input class="qt num" type="number" min="0" step="any" value="'+t.q+'"></td>'+
+   '<td><input class="pp num" type="number" min="0" step="any" value="'+t.p+'"></td>'+
+   '<td><input class="dy num" type="number" min="0" step="any" value="'+t.d+'"></td>'+
+   '<td><input class="pd" value="'+esc(t.pd)+'"></td>'+
+   '<td class="st"></td><td class="en"></td><td class="am num"></td></tr>';
+}
+function render(){
+  var h='';for(var i=0;i<EX.length;i++){h+=rowHTML(i,EX[i]);}
+  tbody.innerHTML=h;calc();
+}
+function addRow(){EX.push({n:'Nouvel ouvrage',u:'u',q:1,p:0,d:1,pd:''});render();}
+function reset(){render();}
+function readTasks(){
+  var trs=tbody.querySelectorAll('tr'),a=[];
+  for(var i=0;i<trs.length;i++){
+    var tr=trs[i];
+    a.push({n:tr.querySelector('.nm').value,u:tr.querySelector('.un').value,q:+tr.querySelector('.qt').value||0,p:+tr.querySelector('.pp').value||0,d:Math.max(0,+tr.querySelector('.dy').value||0),pd:tr.querySelector('.pd').value.trim()});
+  }
+  return a;
+}
+function sched(tasks){
+  var n=tasks.length,st=[],en=[],i;
+  for(i=0;i<n;i++){st[i]=null;en[i]=null;}
+  var left=n,guard=0;
+  while(left>0&&guard<n+2){
+    guard++;
+    for(i=0;i<n;i++){
+      if(st[i]!==null)continue;
+      var parts=tasks[i].pd.split(','),pr=[],ok=true,k;
+      for(k=0;k<parts.length;k++){
+        var raw=parts[k].trim();if(raw==='')continue;
+        var x=parseInt(raw,10);
+        if(!isNaN(x)&&x>=1&&x<=n&&x-1!==i){pr.push(x-1);}
+      }
+      for(k=0;k<pr.length;k++){if(st[pr[k]]===null){ok=false;break;}}
+      if(!ok)continue;
+      var s=0;
+      for(k=0;k<pr.length;k++){if(en[pr[k]]>s)s=en[pr[k]];}
+      st[i]=s;en[i]=s+tasks[i].d;left--;
+    }
+  }
+  if(left>0)return null;
+  return {st:st,en:en};
+}
+function fmt(dt){return ('0'+dt.getDate()).slice(-2)+'/'+('0'+(dt.getMonth()+1)).slice(-2)+'/'+dt.getFullYear();}
+function calc(){
+  var tasks=readTasks(),n=tasks.length;
+  var sc=sched(tasks);
+  var trs=tbody.querySelectorAll('tr'),i;
+  var tot=0;
+  for(i=0;i<n;i++){tot+=tasks[i].q*tasks[i].p;}
+  var alea=+document.getElementById('alea').value||0;
+  var grand=tot*(1+alea/100);
+  var surf=+document.getElementById('surf').value||0;
+  document.getElementById('k1').textContent=Math.round(tot).toLocaleString('fr-FR');
+  document.getElementById('k2').textContent=Math.round(grand).toLocaleString('fr-FR');
+  document.getElementById('k3').textContent=Math.round(grand/655.957).toLocaleString('fr-FR');
+  document.getElementById('k4').textContent=surf>0?Math.round(grand/surf).toLocaleString('fr-FR'):'—';
+  if(!sc){
+    document.getElementById('duree').textContent='Cycle détecté dans les prédécesseurs : corrige les numéros.';
+    document.getElementById('gantt').innerHTML='';
+    for(i=0;i<n;i++){trs[i].querySelector('.st').textContent='—';trs[i].querySelector('.en').textContent='—';trs[i].querySelector('.am').textContent=Math.round(tasks[i].q*tasks[i].p).toLocaleString('fr-FR');}
+    return;
+  }
+  var max=0;
+  for(i=0;i<n;i++){if(sc.en[i]>max)max=sc.en[i];}
+  var sd=new Date(document.getElementById('start').value+'T00:00:00');
+  function ad(days){var r=new Date(sd.getTime());r.setDate(r.getDate()+days);return r;}
+  document.getElementById('duree').textContent='Durée totale : '+max+' jours calendaires, du '+fmt(sd)+' au '+fmt(ad(max))+'.';
+  var g='';
+  for(i=0;i<n;i++){
+    var left=max>0?sc.st[i]/max*100:0;
+    var w=max>0?sc.en[i]-sc.st[i]>0?(sc.en[i]-sc.st[i])/max*100:1:0;
+    g+='<div class="grow"><div class="glabel">'+(i+1)+'. '+esc(tasks[i].n)+' ('+tasks[i].d+' j)</div><div class="gtrack"><div class="gbar" style="left:'+left+'%;width:'+w+'%">'+(tasks[i].d>0?tasks[i].d+' j':'')+'</div></div></div>';
+  }
+  document.getElementById('gantt').innerHTML=g;
+  for(i=0;i<n;i++){
+    trs[i].querySelector('.st').textContent='J+'+sc.st[i]+' · '+fmt(ad(sc.st[i]));
+    trs[i].querySelector('.en').textContent='J+'+sc.en[i]+' · '+fmt(ad(sc.en[i]));
+    trs[i].querySelector('.am').textContent=Math.round(tasks[i].q*tasks[i].p).toLocaleString('fr-FR');
+  }
+}
+tbody.addEventListener('input',calc);
+document.getElementById('alea').addEventListener('input',calc);
+document.getElementById('surf').addEventListener('input',calc);
+document.getElementById('start').addEventListener('input',calc);
+render();
+
+function exportCSV(){
+  var tasks=readTasks(),sc=sched(tasks),i,l='';
+  var sd=new Date(document.getElementById('start').value+'T00:00:00');
+  l+='N;Ouvrage;Unite;Quantite;PU FCFA;Jours;Debut;Fin;Montant FCFA';
+  for(i=0;i<tasks.length;i++){
+    var d=sc?sc.st[i]:'',e=sc?sc.en[i]:'';
+    l+='\n'+(i+1)+';'+'"'+tasks[i].n.replace(/"/g,'""')+'"'+';'+tasks[i].u+';'+tasks[i].q+';'+tasks[i].p+';'+tasks[i].d+';'+d+';'+e+';'+Math.round(tasks[i].q*tasks[i].p);
+  }
+  var blob=new Blob([String.fromCharCode(65279)+l],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='thermoscanai-4d5d.csv';a.click();
+}
+
+function boxTris(x0,y0,z0,x1,y1,z1){
+  var v=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+  var f=[[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[2,3,7],[2,7,6],[1,2,6],[1,6,5],[3,0,4],[3,4,7]];
+  var out=[];
+  for(var i=0;i<f.length;i++){out.push([v[f[i][0]],v[f[i][1]],v[f[i][2]]]);}
+  return out;
+}
+function roofTris(L,W,zb,R){
+  var A=[0,0,zb],B=[L,0,zb],C=[L,W,zb],D=[0,W,zb],E0=[0,W/2,zb+R],E1=[L,W/2,zb+R];
+  return [[A,B,E1],[A,E1,E0],[C,D,E0],[C,E0,E1],[D,A,E0],[B,C,E1]];
+}
+function orientOut(tris,cx,cy,cz){
+  for(var i=0;i<tris.length;i++){
+    var a=tris[i][0],b=tris[i][1],c=tris[i][2];
+    var ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2];
+    var vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+    var nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+    var gx=(a[0]+b[0]+c[0])/3-cx,gy=(a[1]+b[1]+c[1])/3-cy,gz=(a[2]+b[2]+c[2])/3-cz;
+    if(nx*gx+ny*gy+nz*gz<0){tris[i][1]=c;tris[i][2]=b;}
+  }
+  return tris;
+}
+function buildSTL(tris){
+  var n=tris.length,buf=new ArrayBuffer(84+n*50),dv=new DataView(buf),off=84;
+  dv.setUint32(80,n,true);
+  for(var i=0;i<n;i++){
+    var a=tris[i][0],b=tris[i][1],c=tris[i][2];
+    var ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2];
+    var vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+    var nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+    var len=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;nx/=len;ny/=len;nz/=len;
+    dv.setFloat32(off,nx,true);off+=4;dv.setFloat32(off,ny,true);off+=4;dv.setFloat32(off,nz,true);off+=4;
+    var k;
+    for(k=0;k<3;k++){dv.setFloat32(off,a[k],true);off+=4;}
+    for(k=0;k<3;k++){dv.setFloat32(off,b[k],true);off+=4;}
+    for(k=0;k<3;k++){dv.setFloat32(off,c[k],true);off+=4;}
+    dv.setUint16(off,0,true);off+=2;
+  }
+  return new Uint8Array(buf);
+}
+function genSTL(){
+  var k=1000/(+document.getElementById('sscale').value||100);
+  var L=(+document.getElementById('sl').value||0)*k,W=(+document.getElementById('sw').value||0)*k,H=(+document.getElementById('sh').value||0)*k,R=(+document.getElementById('sr').value||0)*k;
+  if(L<=0||W<=0||H<=0){document.getElementById('stlinfo').textContent='Renseigne des dimensions positives.';return;}
+  var tS=2+(+document.getElementById('ls').value||0),tN=2+(+document.getElementById('ln').value||0),tE=2+(+document.getElementById('le').value||0),tO=2+(+document.getElementById('lo').value||0);
+  var z0=2,zt=2+H,zt2=zt+1;
+  var tris=[];
+  tris=tris.concat(boxTris(0,0,0,L,W,2));
+  tris=tris.concat(boxTris(0,0,z0,L,tS,zt));
+  tris=tris.concat(boxTris(0,W-tN,z0,L,W,zt));
+  tris=tris.concat(boxTris(0,0,z0,tO,W,zt));
+  tris=tris.concat(boxTris(L-tE,0,z0,L,W,zt));
+  tris=tris.concat(boxTris(0,0,zt,L,W,zt2));
+  tris=tris.concat(roofTris(L,W,zt2,R));
+  tris=orientOut(tris,L/2,W/2,(zt2+R)/2);
+  var bytes=buildSTL(tris);
+  var blob=new Blob([bytes],{type:'model/stl'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='thermoscanai-maquette-3d.stl';a.click();
+  document.getElementById('stlinfo').textContent=tris.length+' triangles · '+Math.round(L)+' × '+Math.round(W)+' × '+Math.round(zt2+R)+' mm';
+}
+</script>
+</body>
+</html>
